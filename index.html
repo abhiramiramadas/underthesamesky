@@ -3,151 +3,229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Under the Same Sky</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<title>Still With You</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --void: #06060f;
-  --star: #c4b5fd;
-  --star-dim: rgba(196,181,253,0.4);
-  --star-ghost: rgba(196,181,253,0.12);
-  --prose: rgba(224,217,255,0.75);
-  --prose-dim: rgba(224,217,255,0.35);
-  --white: rgba(255,255,255,0.92);
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#050510;--star:#b8a9f5;--star-bright:#d4c9ff;
+  --star-dim:rgba(184,169,245,0.4);--star-ghost:rgba(184,169,245,0.1);
+  --glow:rgba(184,169,245,0.18);--prose:rgba(220,213,255,0.72);
+  --prose-dim:rgba(220,213,255,0.32);--white:rgba(255,252,255,0.94);
+  --amber:#f5c56a;--rose:#e08fa0;--resonance:#a78bfa;
+  --sky-height:600px;
+  --sky-bg-top:#080820;--sky-bg-bot:#050510;
 }
-html { scroll-behavior: smooth; }
-body { background: var(--void); color: var(--prose); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
-#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--prose);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:0.55;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#resonance-canvas{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:24px;}
 
 /* NAV */
-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: linear-gradient(to bottom, rgba(6,6,15,0.95), transparent); }
-.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300; font-style: italic; color: var(--star); letter-spacing: 0.04em; text-decoration: none; }
-.nav-right { display: flex; align-items: center; gap: 20px; }
-.nav-count { font-size: 12px; color: var(--prose-dim); letter-spacing: 0.1em; }
-.nav-count span { color: var(--star); font-variant-numeric: tabular-nums; }
-.nav-share { font-size: 12px; color: var(--star-dim); letter-spacing: 0.08em; cursor: pointer; border: 0.5px solid rgba(196,181,253,0.25); padding: 5px 12px; border-radius: 100px; transition: all 0.2s; }
-.nav-share:hover { border-color: rgba(196,181,253,0.6); color: var(--star); }
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:22px 48px;background:linear-gradient(to bottom,rgba(5,5,16,0.97),transparent);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:16px;font-weight:400;font-style:italic;color:var(--star-bright);letter-spacing:0.02em;text-decoration:none;display:flex;align-items:center;gap:10px;}
+.nav-logo-dot{width:5px;height:5px;border-radius:50%;background:var(--star);opacity:0.7;animation:navPulse 3s ease-in-out infinite;}
+@keyframes navPulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.7);opacity:1}}
+.nav-right{display:flex;align-items:center;gap:20px;}
+.nav-live{font-size:11px;color:var(--prose-dim);letter-spacing:0.12em;display:flex;align-items:center;gap:8px;}
+.nav-live span{color:var(--star);font-variant-numeric:tabular-nums;font-weight:400;}
+.nav-share{font-size:11px;color:var(--star-dim);letter-spacing:0.1em;cursor:pointer;border:0.5px solid rgba(184,169,245,0.22);padding:6px 14px;border-radius:100px;transition:all .25s;}
+.nav-share:hover{border-color:rgba(184,169,245,0.6);color:var(--star-bright);background:var(--glow);}
 
 /* HERO */
-#hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 100px 24px 60px; }
-.hero-eyebrow { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 28px; animation: fadeUp 1s 0.2s both; }
-.hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(52px, 10vw, 96px); font-weight: 300; line-height: 1.05; color: var(--white); margin-bottom: 28px; animation: fadeUp 1s 0.4s both; }
-.hero-title em { font-style: italic; color: var(--star); }
-.hero-sub { font-size: clamp(14px, 2vw, 17px); line-height: 1.8; color: var(--prose); max-width: 520px; margin-bottom: 52px; animation: fadeUp 1s 0.6s both; }
-.hero-cta { animation: fadeUp 1s 0.8s both; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.btn-primary { display: inline-block; padding: 14px 36px; border: 0.5px solid rgba(196,181,253,0.5); border-radius: 100px; color: var(--star); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0.04em; text-decoration: none; background: rgba(196,181,253,0.07); cursor: pointer; transition: background 0.3s, border-color 0.3s; }
-.btn-primary:hover { background: rgba(196,181,253,0.14); border-color: rgba(196,181,253,0.8); }
-.scroll-hint { font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; }
-
-/* LIVE PULSE BADGE */
-.live-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; margin-bottom: 20px; animation: fadeUp 1s 1s both; }
-.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; animation: livePulse 2s infinite; }
-@keyframes livePulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(167,139,250,0.6); } 50%{ box-shadow: 0 0 0 5px rgba(167,139,250,0); } }
+#hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;}
+#hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(100,80,200,0.12),transparent 70%);pointer-events:none;}
+.live-badge{display:inline-flex;align-items:center;gap:8px;font-size:10px;color:var(--prose-dim);letter-spacing:0.18em;margin-bottom:36px;text-transform:uppercase;animation:fadeUp 1s .1s both;border:0.5px solid rgba(184,169,245,0.12);padding:6px 16px;border-radius:100px;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--star);animation:livePulse 2.4s ease-in-out infinite;flex-shrink:0;}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(184,169,245,0.7);opacity:0.8}50%{box-shadow:0 0 0 6px rgba(184,169,245,0);opacity:1}}
+.hero-eyebrow{font-size:10.5px;letter-spacing:0.22em;color:var(--star-dim);text-transform:uppercase;margin-bottom:24px;animation:fadeUp 1s .3s both;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(54px,10vw,100px);font-weight:300;line-height:1.04;color:var(--white);margin-bottom:30px;animation:fadeUp 1s .5s both;}
+.hero-title em{font-style:italic;color:var(--star-bright);}
+.hero-sub{font-size:clamp(13px,1.8vw,16px);line-height:1.9;color:var(--prose);max-width:480px;margin-bottom:56px;animation:fadeUp 1s .7s both;}
+.hero-cta{display:flex;flex-direction:column;align-items:center;gap:14px;animation:fadeUp 1s .9s both;}
+.btn-primary{display:inline-block;padding:15px 40px;border:0.5px solid rgba(184,169,245,0.45);border-radius:100px;color:var(--star-bright);font-family:'Jost',sans-serif;font-size:13px;font-weight:400;letter-spacing:0.08em;text-decoration:none;background:rgba(184,169,245,0.08);cursor:pointer;transition:all .3s;}
+.btn-primary:hover{background:rgba(184,169,245,0.15);border-color:rgba(184,169,245,0.7);transform:translateY(-1px);}
+.scroll-hint{font-size:11px;color:var(--prose-dim);letter-spacing:0.1em;}
 
 /* SKY SECTION */
-#sky-section { position: relative; z-index: 1; padding: 80px 24px 40px; display: flex; flex-direction: column; align-items: center; }
-.section-label { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 16px; text-align: center; }
+#sky-section{position:relative;z-index:1;padding:100px 24px 60px;display:flex;flex-direction:column;align-items:center;}
+.section-label{font-size:10.5px;letter-spacing:0.2em;color:var(--star-dim);text-transform:uppercase;margin-bottom:20px;text-align:center;}
+#live-strip{display:flex;align-items:center;gap:12px;margin-bottom:28px;font-size:12px;color:var(--prose-dim);letter-spacing:0.1em;flex-wrap:wrap;justify-content:center;}
+.live-users-count{display:flex;align-items:center;gap:7px;border:0.5px solid rgba(184,169,245,0.16);border-radius:100px;padding:5px 14px;}
+.live-users-count strong{color:var(--star);font-weight:400;}
+.sep{width:1px;height:12px;background:rgba(184,169,245,0.15);}
+#theme-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+.theme-pill{font-size:11px;letter-spacing:0.07em;color:var(--prose-dim);border:0.5px solid rgba(184,169,245,0.14);border-radius:100px;padding:5px 14px;cursor:pointer;transition:all .22s;}
+.theme-pill:hover,.theme-pill.active{border-color:rgba(184,169,245,0.5);color:var(--star-bright);background:rgba(184,169,245,0.08);}
 
-/* CONSTELLATION THEME BAR */
-#theme-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 32px; }
-.theme-pill { font-size: 11px; letter-spacing: 0.06em; color: var(--prose-dim); border: 0.5px solid rgba(196,181,253,0.15); border-radius: 100px; padding: 4px 12px; cursor: pointer; transition: all 0.2s; }
-.theme-pill:hover, .theme-pill.active { border-color: rgba(196,181,253,0.5); color: var(--star); background: rgba(196,181,253,0.07); }
+/* SKY + SIDEBAR WRAPPER */
+#sky-wrapper{display:flex;gap:20px;width:100%;max-width:1160px;align-items:flex-start;}
 
 /* SKY */
-#sky { position: relative; width: 100%; max-width: 900px; height: 580px; background: radial-gradient(ellipse at 50% 30%, #0f0f2e 0%, #07071a 60%, #06060f 100%); border: 0.5px solid rgba(196,181,253,0.15); border-radius: 20px; overflow: hidden; cursor: crosshair; touch-action: pan-x pan-y; }
+#sky{position:relative;flex:1;min-width:0;height:var(--sky-height);background:radial-gradient(ellipse 100% 60% at 50% -10%,rgba(60,40,140,0.25),transparent 60%),radial-gradient(ellipse 80% 40% at 20% 80%,rgba(30,20,90,0.18),transparent 50%),radial-gradient(ellipse 60% 50% at 80% 60%,rgba(80,20,80,0.12),transparent 50%),linear-gradient(180deg,var(--sky-bg-top),var(--sky-bg-bot));border:0.5px solid rgba(184,169,245,0.12);border-radius:24px;overflow:hidden;cursor:crosshair;touch-action:pan-x pan-y;box-shadow:0 0 80px rgba(100,80,200,0.08),inset 0 0 60px rgba(0,0,0,0.4);transition:background 4s ease;}
+
+/* MOST FELT SIDEBAR */
+#most-felt{width:220px;flex-shrink:0;}
+.sidebar-label{font-size:9.5px;letter-spacing:0.2em;color:var(--star-dim);text-transform:uppercase;margin-bottom:16px;padding-left:2px;}
+.felt-card{background:rgba(184,169,245,0.04);border:0.5px solid rgba(184,169,245,0.1);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .22s;}
+.felt-card:hover{background:rgba(184,169,245,0.08);border-color:rgba(184,169,245,0.3);}
+.felt-card-text{font-size:12.5px;color:var(--white);line-height:1.55;margin-bottom:10px;font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.felt-card-meta{display:flex;align-items:center;justify-content:space-between;}
+.felt-resonance{font-size:10px;color:var(--resonance);letter-spacing:0.06em;}
+.felt-rank{font-family:'Playfair Display',serif;font-size:18px;font-weight:300;font-style:italic;color:rgba(184,169,245,0.2);line-height:1;}
+.felt-empty{font-size:12px;color:var(--prose-dim);font-style:italic;line-height:1.7;padding:8px 2px;}
 
 /* STAR DOTS */
-.star-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.75); transform: translate(-50%,-50%); cursor: pointer; transition: transform 0.25s; }
-.star-dot:hover { transform: translate(-50%,-50%) scale(2.8); background: #fff; }
-.star-dot.yours { background: var(--star); box-shadow: 0 0 10px 2px rgba(196,181,253,0.5); width: 7px; height: 7px; }
-.star-dot.new-arrival { animation: newArrival 3s ease-out forwards; }
-@keyframes newArrival {
-  0%  { transform: translate(-50%,-50%) scale(0); opacity:0; box-shadow: 0 0 0 0 rgba(196,181,253,0.8); }
-  40% { transform: translate(-50%,-50%) scale(2.5); opacity:1; box-shadow: 0 0 20px 8px rgba(196,181,253,0.4); }
-  100%{ transform: translate(-50%,-50%) scale(1); opacity:1; box-shadow: 0 0 6px 1px rgba(196,181,253,0.15); }
-}
-.star-dot.new-pop { animation: starPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
-@keyframes starPop { from { transform: translate(-50%,-50%) scale(0); opacity:0; } to { transform: translate(-50%,-50%) scale(1); opacity:1; } }
-
-/* SHOOTING STAR */
-.shooting-star { position: absolute; height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,0.9), transparent); border-radius: 1px; pointer-events: none; animation: shoot linear forwards; }
-@keyframes shoot { from { opacity: 1; } to { opacity: 0; } }
-
-/* CONSTELLATION LINES */
-.constellation-line { position: absolute; height: 1px; background: rgba(196,181,253,0.18); transform-origin: left center; pointer-events: none; }
+.star-dot{position:absolute;border-radius:50%;background:rgba(255,255,255,0.78);transform:translate(-50%,-50%);cursor:pointer;transition:transform .25s,box-shadow .25s;width:4px;height:4px;z-index:2;}
+.star-dot:hover{transform:translate(-50%,-50%) scale(3.5)!important;background:#fff!important;box-shadow:0 0 12px 4px rgba(255,255,255,0.6)!important;z-index:10;}
+.star-dot.yours{background:var(--star-bright);box-shadow:0 0 12px 3px rgba(184,169,245,0.55);width:6px;height:6px;}
+.star-dot.resonated-1{width:5px;height:5px;background:rgba(180,160,255,0.9);box-shadow:0 0 8px 2px rgba(167,139,250,0.3);}
+.star-dot.resonated-2{width:6px;height:6px;background:rgba(167,139,250,1);box-shadow:0 0 12px 4px rgba(167,139,250,0.45);}
+.star-dot.resonated-3{width:7px;height:7px;background:#c4b5fd;box-shadow:0 0 16px 6px rgba(196,181,253,0.5);}
+.star-dot.resonated-many{width:9px;height:9px;background:#ddd6fe;box-shadow:0 0 24px 10px rgba(221,214,254,0.55);animation:resonanceGlow 2.5s ease-in-out infinite;}
+@keyframes resonanceGlow{0%,100%{box-shadow:0 0 24px 10px rgba(221,214,254,0.55)}50%{box-shadow:0 0 36px 18px rgba(221,214,254,0.3)}}
+.star-dot.new-pop{animation:starPop .65s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes starPop{from{transform:translate(-50%,-50%) scale(0);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.star-dot.new-arrival{animation:arrivalBurst 2.5s ease-out forwards;}
+@keyframes arrivalBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}35%{transform:translate(-50%,-50%) scale(3);opacity:1;box-shadow:0 0 24px 12px rgba(184,169,245,0.3)}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.ripple-burst{position:absolute;border-radius:50%;border:1px solid rgba(167,139,250,0.6);transform:translate(-50%,-50%) scale(0);pointer-events:none;z-index:3;animation:rippleBurst 1.2s ease-out forwards;}
+@keyframes rippleBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:0.8}100%{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.shooting-star{position:absolute;height:1.5px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.9) 40%,rgba(255,255,255,0.4),transparent);border-radius:2px;pointer-events:none;animation:shoot linear forwards;}
+@keyframes shoot{from{opacity:1}to{opacity:0}}
+.sky-meta{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--prose-dim);letter-spacing:0.12em;text-align:center;pointer-events:none;z-index:5;white-space:nowrap;display:flex;align-items:center;gap:9px;}
+.sky-meta strong{color:var(--star);font-weight:400;font-variant-numeric:tabular-nums;}
 
 /* TOOLTIP */
-.sky-tooltip { position: absolute; background: rgba(8,8,24,0.97); border: 0.5px solid rgba(196,181,253,0.35); color: var(--prose); font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 12px 16px; border-radius: 12px; max-width: 240px; line-height: 1.65; pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.2s; white-space: normal; }
-.sky-tooltip.visible { opacity: 1; }
-.sky-tooltip .tt-label { font-size: 10px; letter-spacing: 0.12em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 6px; }
-
-/* SKY META */
-.sky-meta { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; text-align: center; pointer-events: none; z-index: 5; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-.sky-meta strong { color: var(--star); font-weight: 400; font-variant-numeric: tabular-nums; }
-
-/* STAR MODAL */
-#star-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-#star-modal.open { opacity: 1; pointer-events: all; }
-#star-modal-bg { position: absolute; inset: 0; background: rgba(4,4,14,0.88); cursor: pointer; }
-#star-modal-card { position: relative; background: rgba(12,12,28,0.98); border: 0.5px solid rgba(196,181,253,0.3); border-radius: 20px; padding: 36px 40px; max-width: 420px; width: 100%; text-align: center; z-index: 1; }
-.modal-constellation { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 16px; }
-.modal-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 4vw, 30px); font-weight: 300; font-style: italic; color: var(--white); line-height: 1.4; margin-bottom: 24px; }
-.modal-footer { font-size: 12px; color: var(--prose-dim); letter-spacing: 0.08em; }
-.modal-close { position: absolute; top: 16px; right: 20px; font-size: 18px; color: var(--prose-dim); cursor: pointer; line-height: 1; }
-.modal-close:hover { color: var(--white); }
+.sky-tooltip{position:absolute;background:rgba(8,8,28,0.97);border:0.5px solid rgba(184,169,245,0.28);color:var(--prose);font-size:13px;font-family:'Jost',sans-serif;font-weight:300;padding:14px 18px;border-radius:14px;max-width:240px;line-height:1.7;pointer-events:none;z-index:20;opacity:0;transition:opacity .18s;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.sky-tooltip.visible{opacity:1;}
+.tt-label{font-size:9.5px;letter-spacing:0.14em;color:var(--star-dim);text-transform:uppercase;margin-bottom:7px;}
+.tt-resonance{font-size:10px;color:rgba(167,139,250,0.7);margin-top:7px;letter-spacing:0.06em;}
+.tt-reactions{font-size:11px;margin-top:6px;letter-spacing:0.04em;color:var(--prose-dim);}
 
 /* LOADING */
-#loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6,6,15,0.75); border-radius: 20px; z-index: 10; font-size: 12px; color: var(--prose-dim); letter-spacing: 0.1em; transition: opacity 0.8s; }
-#loading-overlay.hidden { opacity: 0; pointer-events: none; }
+#loading-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,5,16,0.8);border-radius:24px;z-index:10;transition:opacity .8s;}
+#loading-overlay.hidden{opacity:0;pointer-events:none;}
+.loading-inner{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--prose-dim);letter-spacing:0.14em;}
+.loading-dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--star);opacity:0;animation:loadDot 1.4s infinite;}
+.loading-dots span:nth-child(2){animation-delay:.2s}.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes loadDot{0%,80%,100%{opacity:0;transform:scale(.5)}40%{opacity:1;transform:scale(1)}}
+
+/* MODAL */
+#star-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .28s;}
+#star-modal.open{opacity:1;pointer-events:all;}
+#star-modal-bg{position:absolute;inset:0;background:rgba(3,3,14,0.88);cursor:pointer;backdrop-filter:blur(6px);}
+#star-modal-card{position:relative;background:rgba(10,10,26,0.99);border:0.5px solid rgba(184,169,245,0.25);border-radius:22px;padding:44px 44px 36px;max-width:440px;width:100%;text-align:center;z-index:1;box-shadow:0 24px 80px rgba(0,0,0,0.7),0 0 40px rgba(100,80,200,0.1);animation:modalSlideIn .3s cubic-bezier(.34,1.2,.64,1) both;}
+@keyframes modalSlideIn{from{transform:scale(.9) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-star-glyph{font-size:20px;margin-bottom:16px;opacity:0.5;}
+.modal-constellation{font-size:9.5px;letter-spacing:0.22em;color:var(--star-dim);text-transform:uppercase;margin-bottom:20px;}
+.modal-text{font-family:'Playfair Display',serif;font-size:clamp(20px,3.5vw,26px);font-weight:300;font-style:italic;color:var(--white);line-height:1.5;margin-bottom:24px;}
+.modal-divider{width:40px;height:0.5px;background:rgba(184,169,245,0.2);margin:0 auto 22px;}
+
+/* REACTIONS ROW */
+.reactions-row{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.reaction-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 14px;border-radius:14px;cursor:pointer;border:0.5px solid rgba(184,169,245,0.18);background:rgba(184,169,245,0.05);color:var(--prose-dim);font-family:'Jost',sans-serif;font-size:11px;font-weight:300;letter-spacing:0.06em;transition:all .25s;min-width:72px;}
+.reaction-btn:hover:not(.reacted){background:rgba(184,169,245,0.12);border-color:rgba(184,169,245,0.45);color:var(--star-bright);transform:scale(1.05);}
+.reaction-btn.reacted{background:rgba(184,169,245,0.14);border-color:rgba(184,169,245,0.5);color:var(--star-bright);}
+.reaction-btn.pop{animation:reactionPop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes reactionPop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.reaction-icon{font-size:18px;line-height:1;}
+.reaction-count{font-size:10px;color:var(--resonance);font-variant-numeric:tabular-nums;}
+
+.modal-resonance-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:20px;}
+#resonate-btn{display:inline-flex;align-items:center;gap:9px;padding:12px 28px;border-radius:100px;cursor:pointer;border:0.5px solid rgba(167,139,250,0.35);background:rgba(167,139,250,0.07);color:rgba(196,181,253,0.8);font-family:'Jost',sans-serif;font-size:13px;font-weight:300;letter-spacing:0.06em;transition:all .3s;position:relative;overflow:hidden;}
+#resonate-btn:hover:not(.already-resonated){background:rgba(167,139,250,0.16);border-color:rgba(167,139,250,0.7);color:#ddd6fe;transform:scale(1.03);}
+#resonate-btn.already-resonated{border-color:rgba(167,139,250,0.5);background:rgba(167,139,250,0.12);color:#c4b5fd;cursor:default;}
+#resonate-btn.pulsing{animation:resBtn .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes resBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.resonate-heart{font-size:15px;transition:transform .3s;}
+#resonate-btn:hover .resonate-heart{transform:scale(1.3);}
+#resonate-count-display{font-size:11px;color:var(--prose-dim);letter-spacing:0.1em;}
+#resonate-count-display span{color:var(--resonance);font-weight:400;}
+#resonate-btn::after{content:'';position:absolute;inset:0;border-radius:100px;background:rgba(167,139,250,0.15);transform:scale(0);opacity:0;}
+#resonate-btn.flash::after{animation:flashRing .5s ease-out;}
+@keyframes flashRing{0%{transform:scale(0);opacity:0.8}100%{transform:scale(1.5);opacity:0}}
+.modal-footer{font-size:11px;color:var(--prose-dim);letter-spacing:0.1em;}
+.modal-close{position:absolute;top:18px;right:22px;font-size:20px;color:var(--prose-dim);cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .2s;}
+.modal-close:hover{color:var(--white);background:rgba(255,255,255,0.06);}
 
 /* INPUT */
-#input-panel { width: 100%; max-width: 900px; margin-top: 24px; display: flex; gap: 12px; align-items: flex-start; }
-#worry-input { flex: 1; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(196,181,253,0.25); border-radius: 12px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 300; padding: 14px 18px; resize: none; outline: none; line-height: 1.6; transition: border-color 0.2s; }
-#worry-input::placeholder { color: var(--prose-dim); }
-#worry-input:focus { border-color: rgba(196,181,253,0.6); background: rgba(255,255,255,0.06); }
-#release-btn { padding: 14px 24px; border: 0.5px solid rgba(196,181,253,0.4); border-radius: 12px; background: rgba(196,181,253,0.08); color: var(--star); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.03em; cursor: pointer; transition: all 0.2s; white-space: nowrap; line-height: 1; }
-#release-btn:hover { background: rgba(196,181,253,0.18); border-color: rgba(196,181,253,0.7); transform: scale(1.02); }
-#release-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-#release-btn.releasing { animation: btnPulse 0.4s ease-out; }
-@keyframes btnPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(0.95); } }
+#input-panel{width:100%;max-width:1160px;margin-top:20px;display:flex;gap:12px;align-items:flex-end;}
+.input-wrapper{flex:1;position:relative;}
+#worry-input{width:100%;background:rgba(255,255,255,0.03);border:0.5px solid rgba(184,169,245,0.22);border-radius:14px;color:var(--white);font-family:'Jost',sans-serif;font-size:14px;font-weight:300;padding:15px 50px 15px 20px;resize:none;outline:none;line-height:1.65;transition:border-color .22s,background .22s;min-height:54px;}
+#worry-input::placeholder{color:var(--prose-dim);}
+#worry-input:focus{border-color:rgba(184,169,245,0.55);background:rgba(255,255,255,0.05);box-shadow:0 0 0 3px rgba(184,169,245,0.06);}
+.char-count{position:absolute;right:16px;bottom:15px;font-size:10px;color:var(--prose-dim);letter-spacing:0.06em;font-variant-numeric:tabular-nums;pointer-events:none;}
+.char-count.near-limit{color:var(--amber)}.char-count.over-limit{color:var(--rose)}
+#release-btn{padding:15px 26px;border:0.5px solid rgba(184,169,245,0.38);border-radius:14px;background:rgba(184,169,245,0.09);color:var(--star-bright);font-family:'Jost',sans-serif;font-size:13px;font-weight:400;letter-spacing:0.05em;cursor:pointer;transition:all .22s;white-space:nowrap;display:flex;align-items:center;gap:7px;}
+#release-btn svg{transition:transform .3s;}
+#release-btn:hover{background:rgba(184,169,245,0.17);border-color:rgba(184,169,245,0.65);}
+#release-btn:hover svg{transform:translateY(-2px) rotate(-15deg);}
+#release-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.error-msg{font-size:11.5px;color:rgba(255,140,140,0.7);margin-top:10px;text-align:center;display:none;}
+.hint-text{font-size:11px;color:var(--prose-dim);margin-top:16px;text-align:center;max-width:600px;letter-spacing:0.04em;line-height:1.8;}
 
-.error-msg { font-size: 12px; color: rgba(255,150,150,0.7); margin-top: 8px; text-align: center; display: none; }
-.hint-text { font-size: 12px; color: var(--prose-dim); margin-top: 14px; text-align: center; max-width: 480px; }
+/* PROMPT SUGGESTIONS */
+#prompt-suggestions{position:absolute;bottom:100%;left:0;right:0;margin-bottom:8px;display:none;flex-direction:column;gap:6px;z-index:10;}
+#prompt-suggestions.visible{display:flex;}
+.prompt-chip{font-size:12px;color:var(--prose-dim);cursor:pointer;padding:7px 14px;background:rgba(184,169,245,0.05);border:0.5px solid rgba(184,169,245,0.14);border-radius:100px;transition:all .2s;width:fit-content;font-style:italic;letter-spacing:0.04em;}
+.prompt-chip:hover{color:var(--star-bright);border-color:rgba(184,169,245,0.4);background:rgba(184,169,245,0.1);}
 
-/* SHARE TOAST */
-#share-toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px); background: rgba(12,12,28,0.97); border: 0.5px solid rgba(196,181,253,0.3); border-radius: 12px; padding: 14px 24px; font-size: 13px; color: var(--star); z-index: 300; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s; opacity: 0; white-space: nowrap; }
-#share-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+/* SKY LEGEND */
+.sky-legend{display:flex;align-items:center;gap:18px;margin-top:16px;font-size:10.5px;color:var(--prose-dim);letter-spacing:0.08em;flex-wrap:wrap;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.legend-dot{border-radius:50%;flex-shrink:0;}
+
+/* YOUR CONSTELLATION PANEL */
+#your-constellation{width:100%;max-width:1160px;margin-top:20px;display:none;}
+#your-constellation.visible{display:block;}
+.constellation-panel{background:rgba(184,169,245,0.04);border:0.5px solid rgba(184,169,245,0.15);border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.constellation-preview{position:relative;width:100px;height:60px;flex-shrink:0;}
+.constellation-preview canvas{width:100%;height:100%;}
+.constellation-info{flex:1;min-width:180px;}
+.constellation-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:300;font-style:italic;color:var(--white);margin-bottom:4px;}
+.constellation-sub{font-size:11px;color:var(--prose-dim);letter-spacing:0.06em;line-height:1.7;}
+.constellation-share-btn{font-size:12px;color:var(--star);border:0.5px solid rgba(184,169,245,0.3);padding:8px 18px;border-radius:100px;cursor:pointer;transition:all .2s;letter-spacing:0.06em;white-space:nowrap;}
+.constellation-share-btn:hover{background:rgba(184,169,245,0.1);border-color:rgba(184,169,245,0.6);}
 
 /* COPY SECTION */
-#copy-section { position: relative; z-index: 1; max-width: 680px; margin: 120px auto; padding: 0 24px; text-align: center; }
-.copy-block { margin-bottom: 72px; animation: fadeUp 1s both; animation-play-state: paused; }
-.copy-number { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; font-style: italic; color: var(--star-ghost); line-height: 1; margin-bottom: 16px; }
-.copy-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 5vw, 42px); font-weight: 300; color: var(--white); line-height: 1.2; margin-bottom: 16px; }
-.copy-body { font-size: 15px; line-height: 1.9; color: var(--prose); max-width: 480px; margin: 0 auto; }
-.divider { width: 1px; height: 60px; background: rgba(196,181,253,0.2); margin: 0 auto 72px; }
+#copy-section{position:relative;z-index:1;max-width:720px;margin:80px auto 120px;padding:0 24px;}
+#stats-bar{display:flex;gap:40px;justify-content:center;margin:0 auto 80px;max-width:600px;border-top:0.5px solid rgba(184,169,245,0.08);border-bottom:0.5px solid rgba(184,169,245,0.08);padding:32px 0;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:300;font-style:italic;color:var(--white);display:block;line-height:1;margin-bottom:6px;}
+.stat-label{font-size:10px;letter-spacing:0.16em;color:var(--prose-dim);text-transform:uppercase;}
+.copy-block{display:grid;grid-template-columns:80px 1fr;gap:0 36px;margin-bottom:80px;align-items:start;animation:fadeUp 1s both;animation-play-state:paused;}
+.copy-number{font-family:'Playfair Display',serif;font-size:56px;font-weight:300;font-style:italic;color:var(--star-ghost);line-height:1;padding-top:4px;user-select:none;}
+.copy-heading{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,36px);font-weight:300;color:var(--white);line-height:1.22;margin-bottom:16px;}
+.copy-body{font-size:15px;line-height:1.95;color:var(--prose);}
+.divider{width:0.5px;height:56px;background:rgba(184,169,245,0.18);margin:0 0 80px 40px;}
+.quote-block{text-align:center;padding:80px 40px;border:0.5px solid rgba(184,169,245,0.1);border-radius:24px;background:rgba(184,169,245,0.03);margin-bottom:80px;position:relative;overflow:hidden;}
+.quote-block::before{content:'✦';font-size:80px;color:rgba(184,169,245,0.05);position:absolute;top:20px;left:50%;transform:translateX(-50%);line-height:1;pointer-events:none;}
+.quote-text{font-family:'Playfair Display',serif;font-size:clamp(20px,3.5vw,28px);font-weight:300;font-style:italic;color:var(--white);line-height:1.5;max-width:560px;margin:0 auto;}
 
 /* FOOTER */
-footer { position: relative; z-index: 1; text-align: center; padding: 60px 24px 80px; border-top: 0.5px solid rgba(196,181,253,0.08); }
-.footer-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; font-style: italic; color: var(--star); margin-bottom: 12px; }
-.footer-sub { font-size: 13px; color: var(--prose-dim); letter-spacing: 0.06em; }
+footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;border-top:0.5px solid rgba(184,169,245,0.08);}
+.footer-logo{font-family:'Playfair Display',serif;font-size:32px;font-weight:300;font-style:italic;color:var(--star);margin-bottom:14px;display:block;}
+.footer-sub{font-size:12px;color:var(--prose-dim);letter-spacing:0.1em;line-height:2;}
+.footer-credit{margin-top:24px;font-size:11px;color:rgba(184,169,245,0.25);letter-spacing:0.08em;}
+.footer-credit a{color:var(--star-dim);text-decoration:none;transition:color .2s;}
+.footer-credit a:hover{color:var(--star);}
+#share-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(10,10,26,0.98);border:0.5px solid rgba(184,169,245,0.28);border-radius:100px;padding:13px 28px;font-size:12.5px;color:var(--star);z-index:300;transition:transform 0.4s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;white-space:nowrap;letter-spacing:0.06em;}
+#share-toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes twinkle{0%,100%{opacity:0.25}50%{opacity:0.9}}
 
-/* ANIMATIONS */
-@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes twinkle { 0%,100%{ opacity: 0.3; } 50%{ opacity: 0.85; } }
-
-/* MOBILE */
-@media (max-width: 600px) {
-  nav { padding: 16px 20px; }
-  #sky { height: 400px; }
-  #input-panel { flex-direction: column; }
-  #release-btn { width: 100%; padding: 14px; }
-  #star-modal-card { padding: 28px 24px; }
+@media(max-width:900px){#sky-wrapper{flex-direction:column;}#most-felt{width:100%;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}.felt-card{min-width:200px;flex-shrink:0;}.sidebar-label{white-space:nowrap;}}
+@media(max-width:640px){
+  nav{padding:18px 22px;}.nav-live{display:none;}:root{--sky-height:440px;}
+  #input-panel{flex-direction:column;}#release-btn{width:100%;justify-content:center;padding:15px;}
+  #star-modal-card{padding:32px 24px 28px;}.copy-block{grid-template-columns:50px 1fr;gap:0 20px;}.copy-number{font-size:40px;}
+  #stats-bar{gap:24px;}.stat-num{font-size:26px;}.sky-legend{gap:12px;}
+  .reactions-row{gap:7px;}.reaction-btn{min-width:60px;padding:8px 10px;}
 }
 </style>
 </head>
 <body>
-
 <canvas id="bg-canvas"></canvas>
 
 <!-- STAR MODAL -->
@@ -155,428 +233,522 @@ footer { position: relative; z-index: 1; text-align: center; padding: 60px 24px 
   <div id="star-modal-bg" onclick="closeModal()"></div>
   <div id="star-modal-card">
     <div class="modal-close" onclick="closeModal()">×</div>
-    <div class="modal-constellation" id="modal-constellation">the lonely reel constellation</div>
+    <div class="modal-star-glyph">✦</div>
+    <div class="modal-constellation" id="modal-constellation"></div>
     <div class="modal-text" id="modal-text"></div>
-    <div class="modal-footer" id="modal-footer">released anonymously · under the same sky</div>
+    <div class="modal-divider"></div>
+    <div class="reactions-row" id="reactions-row">
+      <button class="reaction-btn" data-reaction="candle" onclick="handleReaction('candle',this)">
+        <span class="reaction-icon">🕯️</span>
+        <span class="reaction-label">holding space</span>
+        <span class="reaction-count" id="rc-candle">0</span>
+      </button>
+      <button class="reaction-btn" data-reaction="held" onclick="handleReaction('held',this)">
+        <span class="reaction-icon">💜</span>
+        <span class="reaction-label">you're not alone</span>
+        <span class="reaction-count" id="rc-held">0</span>
+      </button>
+      <button class="reaction-btn" data-reaction="wave" onclick="handleReaction('wave',this)">
+        <span class="reaction-icon">🌊</span>
+        <span class="reaction-label">let it out</span>
+        <span class="reaction-count" id="rc-wave">0</span>
+      </button>
+      <button class="reaction-btn" data-reaction="star" onclick="handleReaction('star',this)">
+        <span class="reaction-icon">✨</span>
+        <span class="reaction-label">still here</span>
+        <span class="reaction-count" id="rc-star">0</span>
+      </button>
+    </div>
+    <div class="modal-resonance-row">
+      <button id="resonate-btn" onclick="handleResonate()">
+        <span class="resonate-heart">♡</span>
+        <span id="resonate-btn-label">I feel this too</span>
+      </button>
+      <div id="resonate-count-display"><span id="modal-resonance-count">0</span> people felt this</div>
+    </div>
+    <div class="modal-footer">shared anonymously · still with you</div>
   </div>
 </div>
-
-<!-- SHARE TOAST -->
-<div id="share-toast">✦ link copied to clipboard</div>
+<div id="share-toast"></div>
 
 <nav>
-  <a class="nav-logo" href="#">under the same sky</a>
+  <a class="nav-logo" href="#"><div class="nav-logo-dot"></div>still with you</a>
   <div class="nav-right">
-    <div class="nav-count"><span id="nav-count">…</span> up here tonight</div>
-    <div class="nav-share" onclick="shareConstellation()">share my constellation</div>
+    <div class="nav-live"><div class="live-dot" style="width:5px;height:5px;"></div><span id="nav-count">…</span>&nbsp;here right now</div>
+    <div class="nav-share" onclick="shareLink()">share</div>
   </div>
 </nav>
 
-<!-- HERO -->
 <section id="hero">
-  <div class="live-badge"><div class="live-dot"></div> live · updating in real time</div>
-  <p class="hero-eyebrow">for every creator who's ever spiralled alone</p>
-  <h1 class="hero-title">you are not<br><em>the only one</em></h1>
-  <p class="hero-sub">Release your worry as a star. Watch the sky fill with everyone else's. You're not alone up here.</p>
+  <div class="live-badge"><div class="live-dot"></div>&nbsp;live · always on</div>
+  <p class="hero-eyebrow">for anyone who has ever felt completely alone</p>
+  <h1 class="hero-title">whatever you feel,<br><em>you are held</em></h1>
+  <p class="hero-sub">Release what's weighing on you as a star. When someone feels it too, your stars find each other — forming constellations of shared feeling across the sky.</p>
   <div class="hero-cta">
-    <a class="btn-primary" href="#sky-section">release your star</a>
-    <span class="scroll-hint">↓ scroll to the sky</span>
+    <a class="btn-primary" href="#sky-section">let it go ✦</a>
+    <span class="scroll-hint">↓ find your sky</span>
   </div>
 </section>
 
-<!-- SKY -->
 <section id="sky-section">
-  <p class="section-label">the shared sky — click any star to read its worry</p>
-
+  <p class="section-label">the shared sky — click any star to read its story</p>
+  <div id="live-strip">
+    <div class="live-users-count"><div class="live-dot" style="width:4px;height:4px;"></div><strong id="live-user-count">…</strong>&nbsp;people here right now</div>
+    <span class="sep"></span>
+    <span style="font-size:11px;font-style:italic;color:var(--prose-dim)" id="live-thoughts-count">… feelings in the sky</span>
+  </div>
   <div id="theme-bar">
-    <div class="theme-pill active" onclick="filterTheme('all', this)">all worries</div>
-    <div class="theme-pill" onclick="filterTheme('flop', this)">the flopped reel</div>
-    <div class="theme-pill" onclick="filterTheme('growth', this)">growth spiral</div>
-    <div class="theme-pill" onclick="filterTheme('algorithm', this)">algorithm grief</div>
-    <div class="theme-pill" onclick="filterTheme('burnout', this)">burnout</div>
-    <div class="theme-pill" onclick="filterTheme('worth', this)">self-worth</div>
+    <div class="theme-pill active" onclick="filterTheme('all',this)">everything</div>
+    <div class="theme-pill" onclick="filterTheme('grief',this)">grief & loss</div>
+    <div class="theme-pill" onclick="filterTheme('loneliness',this)">loneliness</div>
+    <div class="theme-pill" onclick="filterTheme('anxiety',this)">anxiety</div>
+    <div class="theme-pill" onclick="filterTheme('hope',this)">holding on</div>
+    <div class="theme-pill" onclick="filterTheme('unseen',this)">feeling unseen</div>
   </div>
 
-  <div id="sky">
-    <div class="sky-meta">
-      <div class="live-dot" style="width:5px;height:5px;"></div>
-      <strong id="sky-count">…</strong> creator worries glowing right now
+  <div id="sky-wrapper">
+    <div id="sky">
+      <canvas id="resonance-canvas"></canvas>
+      <div class="sky-meta"><div class="live-dot" style="width:4px;height:4px;"></div><strong id="sky-count">…</strong> feelings glowing</div>
+      <div id="loading-overlay"><div class="loading-inner"><span>finding the sky</span><div class="loading-dots"><span></span><span></span><span></span></div></div></div>
+      <div class="sky-tooltip" id="sky-tooltip"><div class="tt-label" id="tt-label"></div><div id="tt-text"></div><div class="tt-resonance" id="tt-resonance"></div><div class="tt-reactions" id="tt-reactions"></div></div>
     </div>
-    <div id="loading-overlay">loading the sky…</div>
-    <div class="sky-tooltip" id="sky-tooltip">
-      <div class="tt-label" id="tt-label"></div>
-      <div id="tt-text"></div>
+
+    <!-- MOST FELT SIDEBAR -->
+    <div id="most-felt">
+      <div class="sidebar-label">tonight's most felt</div>
+      <div id="felt-list"><div class="felt-empty">feelings are gathering…<br>be the first to resonate.</div></div>
     </div>
+  </div>
+
+  <div class="sky-legend">
+    <div class="legend-item"><div class="legend-dot" style="width:4px;height:4px;background:rgba(255,255,255,0.7)"></div><span>a feeling</span></div>
+    <div class="legend-item"><div class="legend-dot" style="width:7px;height:7px;background:#c4b5fd;box-shadow:0 0 8px 3px rgba(196,181,253,0.4)"></div><span>resonating</span></div>
+    <div class="legend-item"><div class="legend-dot" style="width:9px;height:9px;background:#ddd6fe;box-shadow:0 0 14px 6px rgba(221,214,254,0.4)"></div><span>deeply shared</span></div>
+    <div class="legend-item" style="gap:8px"><div style="width:24px;height:0.5px;background:linear-gradient(to right,transparent,rgba(167,139,250,0.5),transparent)"></div><span>constellation bond</span></div>
   </div>
 
   <div id="input-panel">
-    <textarea id="worry-input" rows="2" placeholder="type your worry and release it as a star… (enter to release)"></textarea>
-    <button id="release-btn" onclick="releaseWorry()">release to the sky ✦</button>
+    <div class="input-wrapper">
+      <div id="prompt-suggestions"></div>
+      <textarea id="worry-input" rows="2" placeholder="what are you carrying right now? release it here…" maxlength="200"></textarea>
+      <div class="char-count" id="char-count">200</div>
+    </div>
+    <button id="release-btn" onclick="releaseWorry()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+      release it
+    </button>
   </div>
   <p id="error-msg" class="error-msg"></p>
-  <p class="hint-text">anonymous · your star joins everyone else's · no accounts needed · click any star to read its worry</p>
+  <p class="hint-text">anonymous · no sign-up · click any star to react · stars that resonate form constellations</p>
+
+  <!-- YOUR CONSTELLATION PANEL -->
+  <div id="your-constellation">
+    <div class="constellation-panel">
+      <div class="constellation-preview"><canvas id="mini-canvas" width="100" height="60"></canvas></div>
+      <div class="constellation-info">
+        <div class="constellation-title" id="constellation-title">your constellation</div>
+        <div class="constellation-sub" id="constellation-sub">your stars are forming something</div>
+      </div>
+      <div class="constellation-share-btn" onclick="shareLink()">share your sky ✦</div>
+    </div>
+  </div>
 </section>
 
-<!-- COPY -->
 <section id="copy-section">
+  <div id="stats-bar">
+    <div class="stat-item"><span class="stat-num" id="stat-total">…</span><span class="stat-label">feelings released</span></div>
+    <div class="stat-item"><span class="stat-num" id="stat-resonances">…</span><span class="stat-label">resonances made</span></div>
+    <div class="stat-item"><span class="stat-num">1</span><span class="stat-label">shared sky</span></div>
+  </div>
   <div class="copy-block">
     <div class="copy-number">01</div>
-    <h2 class="copy-heading">The reel flopped.<br>You're not the only one.</h2>
-    <p class="copy-body">Right now, hundreds of creators are staring at the same number you are. Refresh. Refresh. Refresh. This is a place to put that feeling somewhere instead of carrying it alone.</p>
+    <div><h2 class="copy-heading">Whatever you're feeling,<br>someone else is too.</h2><p class="copy-body">Right now, in this same quiet, someone is lying awake with the same heaviness. This is a place to set it down — not fix it, not explain it. Just somewhere outside of yourself, even for a moment.</p></div>
   </div>
   <div class="divider"></div>
   <div class="copy-block">
     <div class="copy-number">02</div>
-    <h2 class="copy-heading">Release it.<br>Don't fix it.</h2>
-    <p class="copy-body">This isn't therapy. This isn't strategy. It's just a star in a shared sky. Type your worry. Watch it glow. See the sky fill with everyone else's. That's the whole thing.</p>
+    <div><h2 class="copy-heading">Resonate.<br>Let stars find each other.</h2><p class="copy-body">When you click a star and press "I feel this too", you quietly connect. Stars that resonate grow brighter. Stars that share resonators draw together into constellations — visible proof that no feeling is truly singular.</p></div>
   </div>
   <div class="divider"></div>
   <div class="copy-block">
     <div class="copy-number">03</div>
-    <h2 class="copy-heading">Your stars form<br>a constellation.</h2>
-    <p class="copy-body">Every worry you release connects into your personal constellation. Share it. Show people what you've been carrying — and how far you've come.</p>
+    <div><h2 class="copy-heading">The sky reorganises itself<br>around shared pain.</h2><p class="copy-body">Over time, the constellations that form are not random — they are drawn by human recognition. The sky becomes a living map of what we carry together, built from millions of quiet "me too" moments.</p></div>
   </div>
+  <div class="quote-block"><p class="quote-text">"You don't have to carry it alone. The sky already holds more than you know."</p></div>
 </section>
 
 <footer>
-  <div class="footer-title">under the same sky</div>
-  <p class="footer-sub">built by a creator, for creators · always free · always anonymous</p>
+  <span class="footer-logo">still with you</span>
+  <p class="footer-sub">a quiet place to release what you're holding<br>always free · always anonymous · always here</p>
+  <p class="footer-credit">made with care by <a href="https://portfolio-blond-two-75.vercel.app/" target="_blank">Abhirami Ramadas</a></p>
 </footer>
 
 <script>
-//  PASTE YOUR SUPABASE CREDENTIALS HERE
-const SUPABASE_URL = "https://qecxgsxcspqpcenneaqz.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlY3hnc3hjc3BxcGNlbm5lYXF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODIxMDksImV4cCI6MjA5MDk1ODEwOX0.uaaSDnWi76eNiV6DEEvvrfe2q-PbQ-JbWZa_4TIIwmo";
-// ════════════════════════════════════════════
+const SUPABASE_URL="https://qecxgsxcspqpcenneaqz.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlY3hnc3hjc3BxcGNlbm5lYXF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODIxMDksImV4cCI6MjA5MDk1ODEwOX0.uaaSDnWi76eNiV6DEEvvrfe2q-PbQ-JbWZa_4TIIwmo";
 
-// CONSTELLATION NAMES BY THEME
-const CONSTELLATIONS = {
-  flop:      'the flopped reel constellation',
-  growth:    'the growth spiral constellation',
-  algorithm: 'the algorithm grief constellation',
-  burnout:   'the burnout constellation',
-  worth:     'the self-worth constellation',
-  default:   'the creator\'s constellation',
-};
+const CONSTELLATIONS={grief:'the grief constellation',loneliness:'the loneliness constellation',anxiety:'the anxiety constellation',hope:'the holding on constellation',unseen:'the unseen constellation',default:'the quiet constellation'};
+const THEME_KEYWORDS={grief:['grief','loss','miss','died','gone','mourn','death','hurt'],loneliness:['alone','lonely','isolat','no one','nobody','friend','left out'],anxiety:['anxious','anxiety','worry','worried','panic','stress','overwhelm','fear','scared'],hope:['hope','hold','trying','keep going','survive','almost','faith'],unseen:['unseen','invisible','ignored','unheard','noticed','matter','enough','valid']};
+function detectTheme(t){const l=t.toLowerCase();for(const[k,ws]of Object.entries(THEME_KEYWORDS))if(ws.some(w=>l.includes(w)))return k;return'default';}
 
-const THEME_KEYWORDS = {
-  flop:      ['flop','reel','views','likes','posted','upload','deleted','repost'],
-  growth:    ['grow','growth','follow','stuck','stall','plateau','slow'],
-  algorithm: ['algorithm','shadow','ban','reach','pushed','feed'],
-  burnout:   ['burnout','tired','exhausted','quit','stop','break','job'],
-  worth:     ['worth','compare','enough','proud','validate','why','point'],
-};
+// TIME-OF-DAY SKY MOOD
+function applySkyMood(){
+  const h=new Date().getHours();
+  const sky=document.getElementById('sky');
+  let top,bot;
+  if(h>=5&&h<8){top='#0d0a1f';bot='#1a0d10';}       // dawn — cool purple-rose
+  else if(h>=8&&h<18){top='#070718';bot='#050514';}   // day — cooler, cleaner
+  else if(h>=18&&h<21){top='#130c18';bot='#0a0810';}  // dusk — warm deep purple
+  else{top='#080820';bot='#050510';}                   // night — richest
+  document.documentElement.style.setProperty('--sky-bg-top',top);
+  document.documentElement.style.setProperty('--sky-bg-bot',bot);
+}
+applySkyMood();
 
-function detectTheme(text) {
-  const lower = text.toLowerCase();
-  for (const [theme, words] of Object.entries(THEME_KEYWORDS)) {
-    if (words.some(w => lower.includes(w))) return theme;
-  }
-  return 'default';
+// BG CANVAS
+const bgCanvas=document.getElementById('bg-canvas');const bgCtx=bgCanvas.getContext('2d');
+let W,H,bgStars=[];
+function resizeBg(){W=bgCanvas.width=window.innerWidth;H=bgCanvas.height=window.innerHeight;}
+function initBg(){bgStars=[];for(let i=0;i<240;i++)bgStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.15,a:Math.random(),s:Math.random()*0.007+0.002,p:Math.random()*Math.PI*2});}
+function animBg(t){bgCtx.clearRect(0,0,W,H);bgStars.forEach(s=>{s.a=0.18+0.6*Math.sin(t*0.001*s.s*10+s.p);bgCtx.beginPath();bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);bgCtx.fillStyle=`rgba(255,255,255,${s.a})`;bgCtx.fill();});requestAnimationFrame(animBg);}
+resizeBg();initBg();requestAnimationFrame(animBg);
+window.addEventListener('resize',()=>{resizeBg();initBg();resizeResCanvas();});
+
+// RESONANCE CANVAS
+const resCanvas=document.getElementById('resonance-canvas');const resCtx=resCanvas.getContext('2d');
+const skyEl=document.getElementById('sky');
+function resizeResCanvas(){resCanvas.width=skyEl.offsetWidth;resCanvas.height=skyEl.offsetHeight;}
+setTimeout(resizeResCanvas,100);
+
+// STATE
+let allStarData=[],knownIds=new Set(),yourStars=[];
+let currentFilter='all',openStarId=null,totalResonances=0;
+const resonatedIds=new Set();
+const reactedIds=new Map(); // id -> Set of reaction keys
+
+// SUPABASE
+async function sbFetch(path,opts={}){
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/${path}`,{...opts,headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':opts.prefer||'',...(opts.headers||{})}});
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t.length?JSON.parse(t):null;
 }
 
-// BG STARFIELD
-const canvas = document.getElementById('bg-canvas');
-const ctx = canvas.getContext('2d');
-let W, H, bgStars = [];
-function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-function initBgStars() {
-  bgStars = [];
-  for (let i = 0; i < 200; i++) bgStars.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+0.2, a:Math.random(), speed:Math.random()*0.008+0.002, phase:Math.random()*Math.PI*2 });
+// COUNT ANIMATION
+function animCount(el,from,to){if(!el||isNaN(from)||from===to){if(el)el.textContent=to;return;}const steps=20,inc=(to-from)/steps;let i=0;const iv=setInterval(()=>{i++;el.textContent=Math.round(from+inc*i);if(i>=steps){el.textContent=to;clearInterval(iv);}},700/steps);}
+function updateCounts(total){
+  animCount(document.getElementById('sky-count'),parseInt(document.getElementById('sky-count').textContent)||0,total);
+  animCount(document.getElementById('stat-total'),parseInt(document.getElementById('stat-total').textContent)||0,total);
+  document.getElementById('live-thoughts-count').textContent=`${total} feelings in the sky`;
+  const live=Math.max(1,Math.round(total*(0.03+Math.random()*0.05)));
+  animCount(document.getElementById('live-user-count'),parseInt(document.getElementById('live-user-count').textContent)||0,live);
+  animCount(document.getElementById('nav-count'),parseInt(document.getElementById('nav-count').textContent)||0,live);
 }
-function animateBg(t) {
-  ctx.clearRect(0,0,W,H);
-  bgStars.forEach(s => { s.a=0.25+0.55*Math.sin(t*s.speed+s.phase); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${s.a})`; ctx.fill(); });
-  requestAnimationFrame(animateBg);
-}
-resizeCanvas(); initBgStars(); requestAnimationFrame(animateBg);
-window.addEventListener('resize', () => { resizeCanvas(); initBgStars(); });
+function updateResonanceStat(n){totalResonances=n;animCount(document.getElementById('stat-resonances'),parseInt(document.getElementById('stat-resonances').textContent)||0,n);}
 
-// SHOOTING STARS
-function spawnShootingStar() {
-  const sky = document.getElementById('sky');
-  const el = document.createElement('div');
-  el.className = 'shooting-star';
-  const startX = Math.random() * 80;
-  const startY = Math.random() * 40;
-  const length = 80 + Math.random() * 120;
-  const angle = 15 + Math.random() * 20;
-  const dur = 700 + Math.random() * 600;
-  el.style.cssText = `left:${startX}%;top:${startY}%;width:${length}px;transform:rotate(${angle}deg);animation-duration:${dur}ms;`;
-  sky.appendChild(el);
-  setTimeout(() => el.remove(), dur + 100);
-}
-setInterval(() => { if (Math.random() < 0.6) spawnShootingStar(); }, 3500);
-
-// SOUND
-let audioCtx = null;
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-function playChime() {
-  try {
-    const ac = getAudioCtx();
-    const freqs = [523.25, 659.25, 783.99, 1046.5];
-    freqs.forEach((freq, i) => {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.connect(gain); gain.connect(ac.destination);
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const t = ac.currentTime + i * 0.12;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.08, t + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-      osc.start(t); osc.stop(t + 1.2);
+// ── FIXED CONSTELLATION LINES ──
+// Connect ANY resonated stars to their nearest resonated neighbours — no theme restriction, no distance cap
+function drawConstellationLines(){
+  if(!resCtx)return;
+  resizeResCanvas();
+  resCtx.clearRect(0,0,resCanvas.width,resCanvas.height);
+  const resonated=allStarData.filter(s=>s.resonances>=1);
+  if(resonated.length<2)return;
+  resonated.forEach(star=>{
+    const others=resonated.filter(o=>o!==star);
+    const nearest=others
+      .map(o=>({o,dist:Math.hypot(star.x-o.x,star.y-o.y)}))
+      .sort((a,b)=>a.dist-b.dist)
+      .slice(0,2);
+    nearest.forEach(({o,dist})=>{
+      if(dist>60)return; // skip only extreme outliers
+      const ax=star.x/100*resCanvas.width,ay=star.y/100*resCanvas.height;
+      const bx=o.x/100*resCanvas.width,by=o.y/100*resCanvas.height;
+      const alpha=Math.min(0.55,0.12+Math.min(star.resonances,o.resonances)*0.1);
+      const grad=resCtx.createLinearGradient(ax,ay,bx,by);
+      grad.addColorStop(0,`rgba(167,139,250,0)`);
+      grad.addColorStop(0.3,`rgba(167,139,250,${alpha})`);
+      grad.addColorStop(0.7,`rgba(167,139,250,${alpha})`);
+      grad.addColorStop(1,`rgba(167,139,250,0)`);
+      resCtx.beginPath();resCtx.moveTo(ax,ay);resCtx.lineTo(bx,by);
+      resCtx.strokeStyle=grad;resCtx.lineWidth=0.8;resCtx.stroke();
     });
-  } catch(e) {}
-}
-
-// SKY STATE
-const sky        = document.getElementById('sky');
-const tooltip    = document.getElementById('sky-tooltip');
-const ttLabel    = document.getElementById('tt-label');
-const ttText     = document.getElementById('tt-text');
-const skyCountEl = document.getElementById('sky-count');
-const navCountEl = document.getElementById('nav-count');
-const loadingEl  = document.getElementById('loading-overlay');
-const errorEl    = document.getElementById('error-msg');
-const releaseBtn = document.getElementById('release-btn');
-
-let yourStars = [];
-let allStarData = [];
-let currentFilter = 'all';
-let knownIds = new Set();
-
-function updateCount(n) {
-  animateCount(skyCountEl, parseInt(skyCountEl.textContent)||0, n);
-  animateCount(navCountEl, parseInt(navCountEl.textContent)||0, n);
-}
-function animateCount(el, from, to) {
-  if (from === to || isNaN(from)) { el.textContent = to; return; }
-  const dur = 800, steps = 20, inc = (to - from) / steps;
-  let i = 0;
-  const iv = setInterval(() => {
-    i++;
-    el.textContent = Math.round(from + inc * i);
-    if (i >= steps) { el.textContent = to; clearInterval(iv); }
-  }, dur / steps);
-}
-
-function getConstellationName(text) {
-  const theme = detectTheme(text);
-  return CONSTELLATIONS[theme] || CONSTELLATIONS.default;
-}
-
-function placeStar(xPct, yPct, text, isYours, animate=false, id=null) {
-  const dot = document.createElement('div');
-  const theme = detectTheme(text);
-  dot.className = 'star-dot' + (isYours?' yours':'') + (animate?' new-pop':'');
-  dot.style.left = xPct + '%';
-  dot.style.top  = yPct + '%';
-  dot.dataset.theme = theme;
-  dot.dataset.text  = text;
-  if (id) dot.dataset.id = id;
-
-  if (!isYours) {
-    const delay = Math.random()*4000, dur = 2500+Math.random()*2500;
-    dot.style.animation = `twinkle ${dur}ms ${delay}ms infinite`;
-  }
-
-  // hover tooltip
-  dot.addEventListener('mouseenter', () => {
-    ttLabel.textContent = getConstellationName(text);
-    ttText.textContent  = text.replace('  (you)','');
-    tooltip.classList.add('visible');
-    const sr=sky.getBoundingClientRect(), dr=dot.getBoundingClientRect();
-    let tx=dr.left-sr.left+12, ty=dr.top-sr.top-60;
-    if (tx+250>sky.offsetWidth) tx-=260;
-    if (ty<10) ty+=70;
-    tooltip.style.left=tx+'px'; tooltip.style.top=ty+'px';
   });
-  dot.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
-
-  // click to open modal
-  dot.addEventListener('click', () => openModal(text, getConstellationName(text)));
-
-  sky.appendChild(dot);
-  allStarData.push({ el: dot, theme, text, x: xPct, y: yPct });
-
-  if (isYours) {
-    yourStars.push({ x: xPct, y: yPct });
-    if (yourStars.length >= 2) drawLine(yourStars[yourStars.length-2], yourStars[yourStars.length-1]);
-  }
 }
 
-function drawLine(a, b) {
-  const line = document.createElement('div');
-  line.className = 'constellation-line';
-  const ax=a.x/100*sky.offsetWidth, ay=a.y/100*sky.offsetHeight;
-  const bx=b.x/100*sky.offsetWidth, by=b.y/100*sky.offsetHeight;
-  const dx=bx-ax, dy=by-ay, len=Math.sqrt(dx*dx+dy*dy);
-  line.style.cssText=`left:${ax}px;top:${ay}px;width:${len}px;transform:rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
-  sky.insertBefore(line, sky.firstChild);
+// STAR VISUAL CLASS
+function getResonanceClass(c){if(c<=0)return'';if(c===1)return'resonated-1';if(c===2)return'resonated-2';if(c===3)return'resonated-3';return'resonated-many';}
+
+// PLACE STAR
+function placeStar(xPct,yPct,text,isYours,animate,id,resonances=0,reactions={}){
+  const dot=document.createElement('div');
+  const theme=detectTheme(text);
+  const rc=getResonanceClass(resonances);
+  dot.className='star-dot'+(isYours?' yours':'')+(animate?' new-pop':'')+(rc?' '+rc:'');
+  dot.style.left=xPct+'%';dot.style.top=yPct+'%';
+  dot.dataset.theme=theme;dot.dataset.text=text;
+  if(id)dot.dataset.id=id;dot.dataset.resonances=resonances;
+  if(!isYours&&!rc){const delay=Math.random()*5000,dur=2200+Math.random()*3000;dot.style.animation=`twinkle ${dur}ms ${delay}ms infinite`;}
+
+  dot.addEventListener('mouseenter',()=>{
+    document.getElementById('tt-label').textContent=CONSTELLATIONS[theme]||CONSTELLATIONS.default;
+    document.getElementById('tt-text').textContent=text.replace('  (you)','');
+    document.getElementById('tt-resonance').textContent=resonances>0?`♡ ${resonances} ${resonances===1?'person':'people'} felt this`:'be the first to resonate ♡';
+    const rKeys=Object.entries(reactions||{}).filter(([,v])=>v>0);
+    document.getElementById('tt-reactions').textContent=rKeys.map(([k,v])=>reactionEmoji(k)+' '+v).join('  ');
+    const tt=document.getElementById('sky-tooltip');tt.classList.add('visible');
+    const sr=skyEl.getBoundingClientRect(),dr=dot.getBoundingClientRect();
+    let tx=dr.left-sr.left+14,ty=dr.top-sr.top-74;
+    if(tx+260>skyEl.offsetWidth)tx-=272;if(ty<10)ty+=86;
+    tt.style.left=tx+'px';tt.style.top=ty+'px';
+  });
+  dot.addEventListener('mouseleave',()=>document.getElementById('sky-tooltip').classList.remove('visible'));
+  dot.addEventListener('click',()=>openModal(id,text,theme,resonances,reactions||{}));
+  skyEl.appendChild(dot);
+  const obj={el:dot,theme,text,x:xPct,y:yPct,id,resonances,reactions:reactions||{}};
+  allStarData.push(obj);
+  if(isYours){yourStars.push({x:xPct,y:yPct});updateYourConstellation();}
+  return obj;
+}
+
+function reactionEmoji(k){return{candle:'🕯️',held:'💜',wave:'🌊',star:'✨'}[k]||'';}
+
+function updateStarVisual(id,newCount,newReactions){
+  const s=allStarData.find(s=>s.id===id);if(!s)return;
+  s.resonances=newCount;s.el.dataset.resonances=newCount;
+  if(newReactions)s.reactions=newReactions;
+  s.el.classList.remove('resonated-1','resonated-2','resonated-3','resonated-many');
+  const rc=getResonanceClass(newCount);if(rc){s.el.classList.add(rc);s.el.style.animation='';}
+  drawConstellationLines();updateMostFelt();
+}
+
+function spawnRipple(xPct,yPct){
+  const r=document.createElement('div');r.className='ripple-burst';
+  r.style.left=xPct+'%';r.style.top=yPct+'%';r.style.width='12px';r.style.height='12px';
+  skyEl.appendChild(r);setTimeout(()=>r.remove(),1300);
 }
 
 // MODAL
-function openModal(text, constellation) {
-  document.getElementById('modal-text').textContent = text.replace('  (you)','');
-  document.getElementById('modal-constellation').textContent = constellation;
-  document.getElementById('star-modal').classList.add('open');
-}
-function closeModal() {
-  document.getElementById('star-modal').classList.remove('open');
-}
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-// FILTER BY THEME
-function filterTheme(theme, el) {
-  currentFilter = theme;
-  document.querySelectorAll('.theme-pill').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
-  allStarData.forEach(s => {
-    const show = theme === 'all' || s.theme === theme;
-    s.el.style.opacity = show ? '1' : '0.08';
-    s.el.style.pointerEvents = show ? 'all' : 'none';
-  });
-}
-
-// SUPABASE
-async function sbFetch(path, options={}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': options.prefer || '',
-      ...(options.headers||{})
+function openModal(id,text,theme,resonances,reactions){
+  openStarId=id;
+  document.getElementById('modal-text').textContent=text.replace('  (you)','');
+  document.getElementById('modal-constellation').textContent=CONSTELLATIONS[theme]||CONSTELLATIONS.default;
+  document.getElementById('modal-resonance-count').textContent=resonances||0;
+  // update reaction counts
+  ['candle','held','wave','star'].forEach(k=>{
+    const el=document.getElementById('rc-'+k);
+    if(el)el.textContent=(reactions&&reactions[k])||0;
+    const btn=document.querySelector(`[data-reaction="${k}"]`);
+    if(btn){
+      btn.classList.remove('reacted');
+      const myR=reactedIds.get(id);
+      if(myR&&myR.has(k))btn.classList.add('reacted');
     }
   });
-  if (!res.ok) throw new Error(await res.text());
-  const text = await res.text();
-  return text.length ? JSON.parse(text) : null;
+  const btn=document.getElementById('resonate-btn'),lbl=document.getElementById('resonate-btn-label');
+  if(!id){btn.classList.add('already-resonated');lbl.textContent='your star ✦';btn.querySelector('.resonate-heart').textContent='♥';}
+  else if(resonatedIds.has(id)){btn.classList.add('already-resonated');lbl.textContent='you felt this ♡';btn.querySelector('.resonate-heart').textContent='♥';}
+  else{btn.classList.remove('already-resonated');lbl.textContent='I feel this too';btn.querySelector('.resonate-heart').textContent='♡';}
+  document.getElementById('star-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('star-modal').classList.remove('open');openStarId=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// REACTIONS
+async function handleReaction(key,btn){
+  if(!openStarId)return;
+  const myR=reactedIds.get(openStarId)||new Set();
+  if(myR.has(key)){myR.delete(key);}else{myR.add(key);}
+  reactedIds.set(openStarId,myR);
+  btn.classList.toggle('reacted');
+  btn.classList.add('pop');setTimeout(()=>btn.classList.remove('pop'),450);
+  playReactionSound();
+  const s=allStarData.find(s=>s.id===openStarId);
+  if(s){
+    const r={...(s.reactions||{})};
+    ['candle','held','wave','star'].forEach(k=>{
+      const mySet=reactedIds.get(openStarId)||new Set();
+      const base=r[k]||0;
+      r[k]=mySet.has(k)?base+1:Math.max(0,base-1);
+    });
+    // recalc from scratch
+    const countEl=document.getElementById('rc-'+key);
+    if(countEl)countEl.textContent=myR.has(key)?(parseInt(countEl.textContent)||0)+1:Math.max(0,(parseInt(countEl.textContent)||0)-1);
+    try{await sbFetch(`worries?id=eq.${openStarId}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({reactions:r})});}
+    catch(e){console.error(e);}
+  }
 }
 
+// RESONATE
+async function handleResonate(){
+  if(!openStarId||resonatedIds.has(openStarId))return;
+  resonatedIds.add(openStarId);
+  playChime();
+  const btn=document.getElementById('resonate-btn'),lbl=document.getElementById('resonate-btn-label');
+  btn.classList.add('already-resonated','pulsing','flash');
+  lbl.textContent='you felt this ♡';btn.querySelector('.resonate-heart').textContent='♥';
+  setTimeout(()=>btn.classList.remove('pulsing','flash'),600);
+  const s=allStarData.find(s=>s.id===openStarId);
+  if(s)spawnRipple(s.x,s.y);
+  const cur=parseInt(document.getElementById('modal-resonance-count').textContent)||0;
+  const next=cur+1;
+  document.getElementById('modal-resonance-count').textContent=next;
+  updateStarVisual(openStarId,next,null);updateResonanceStat(totalResonances+1);
+  try{await sbFetch(`worries?id=eq.${openStarId}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({resonances:next})});}
+  catch(e){console.error(e);}
+}
+
+// MOST FELT SIDEBAR
+function updateMostFelt(){
+  const top3=[...allStarData].filter(s=>s.resonances>0).sort((a,b)=>b.resonances-a.resonances).slice(0,3);
+  const list=document.getElementById('felt-list');
+  if(top3.length===0){list.innerHTML='<div class="felt-empty">feelings are gathering…<br>be the first to resonate.</div>';return;}
+  list.innerHTML=top3.map((s,i)=>`
+    <div class="felt-card" onclick="openModal('${s.id}','${s.text.replace(/'/g,"\\'")}','${s.theme}',${s.resonances},${JSON.stringify(s.reactions||{})})">
+      <div class="felt-card-text">"${s.text.replace('  (you)','')}"</div>
+      <div class="felt-card-meta">
+        <div class="felt-resonance">♡ ${s.resonances} ${s.resonances===1?'person':'people'} felt this</div>
+        <div class="felt-rank">${['I','II','III'][i]}</div>
+      </div>
+    </div>`).join('');
+}
+
+// YOUR CONSTELLATION PANEL
+function updateYourConstellation(){
+  const panel=document.getElementById('your-constellation');
+  const mc=document.getElementById('mini-canvas');
+  const ctx2=mc.getContext('2d');
+  if(yourStars.length<2){panel.classList.remove('visible');return;}
+  panel.classList.add('visible');
+  const title=document.getElementById('constellation-title');
+  const sub=document.getElementById('constellation-sub');
+  title.textContent=`your constellation · ${yourStars.length} star${yourStars.length>1?'s':''}`;
+  sub.textContent=yourStars.length===2?'two points of light, holding each other':yourStars.length===3?'a triangle forming in the dark':'a pattern only you could have made';
+  // draw mini preview
+  ctx2.clearRect(0,0,100,60);
+  const pts=yourStars.map(s=>({x:s.x/100*100,y:s.y/100*60}));
+  ctx2.strokeStyle='rgba(196,181,253,0.4)';ctx2.lineWidth=0.8;
+  ctx2.beginPath();pts.forEach((p,i)=>{i===0?ctx2.moveTo(p.x,p.y):ctx2.lineTo(p.x,p.y);});ctx2.stroke();
+  pts.forEach(p=>{ctx2.beginPath();ctx2.arc(p.x,p.y,2.5,0,Math.PI*2);ctx2.fillStyle='#c4b5fd';ctx2.fill();});
+}
+
+// SHOOTING STARS
+function spawnShootingStar(){const el=document.createElement('div');el.className='shooting-star';const sx=Math.random()*75,sy=Math.random()*45,len=70+Math.random()*120,angle=12+Math.random()*22,dur=600+Math.random()*700;el.style.cssText=`left:${sx}%;top:${sy}%;width:${len}px;transform:rotate(${angle}deg);animation-duration:${dur}ms;`;skyEl.appendChild(el);setTimeout(()=>el.remove(),dur+100);}
+setInterval(()=>{if(Math.random()<0.65)spawnShootingStar();},3200);
+
+// SOUNDS
+let audioCtx=null;
+function getAC(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playChime(){try{const ac=getAC();[523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.value=f;const t=ac.currentTime+i*0.13;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.07,t+0.06);g.gain.exponentialRampToValueAtTime(0.001,t+1.4);o.start(t);o.stop(t+1.4);});}catch(e){}}
+function playReactionSound(){try{const ac=getAC();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.value=880;const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.04,t+0.04);g.gain.exponentialRampToValueAtTime(0.001,t+0.5);o.start(t);o.stop(t+0.5);}catch(e){}}
+
+// PROMPT SUGGESTIONS
+const PROMPTS=[
+  "something I haven't said out loud…",
+  "what kept me up last night…",
+  "something I'm still carrying…",
+  "a fear I'm afraid to name…",
+  "something I wish someone knew…",
+  "what I'm trying to let go of…",
+  "something heavy that has no words yet…",
+];
+let promptInterval=null;let promptIdx=0;
+const input=document.getElementById('worry-input');
+const promptBox=document.getElementById('prompt-suggestions');
+function showPrompts(){
+  promptBox.innerHTML='';promptBox.classList.add('visible');
+  const three=PROMPTS.slice(promptIdx%PROMPTS.length,(promptIdx%PROMPTS.length)+3).map(p=>{
+    const chip=document.createElement('div');chip.className='prompt-chip';chip.textContent=p;
+    chip.onclick=()=>{input.value=p.replace('…','');input.focus();hidePrompts();};return chip;
+  });
+  three.forEach(c=>promptBox.appendChild(c));promptIdx+=3;
+}
+function hidePrompts(){promptBox.classList.remove('visible');}
+input.addEventListener('focus',()=>{if(!input.value)showPrompts();});
+input.addEventListener('input',()=>{if(input.value)hidePrompts();else showPrompts();const r=200-input.value.length;const cc=document.getElementById('char-count');cc.textContent=r;cc.className='char-count'+(r<=20?' near-limit':'')+(r<=0?' over-limit':'');});
+input.addEventListener('blur',()=>setTimeout(hidePrompts,200));
+
 // LOAD
-async function loadWorries() {
-  try {
-    const data = await sbFetch('worries?select=id,text,x_pct,y_pct&order=created_at.asc&limit=400');
-    loadingEl.classList.add('hidden');
-    data.forEach(w => { placeStar(w.x_pct, w.y_pct, w.text, false, false, w.id); knownIds.add(w.id); });
-    updateCount(data.length);
-
-    // poll every 15s for new stars
-    setInterval(async () => {
-      try {
-        const fresh = await sbFetch('worries?select=id,text,x_pct,y_pct&order=created_at.desc&limit=20');
-        let added = 0;
-        fresh.forEach(w => {
-          if (!knownIds.has(w.id)) {
-            knownIds.add(w.id);
-            const dot = placeStar(w.x_pct, w.y_pct, w.text, false, false, w.id);
-            // pulse new arrival
-            setTimeout(() => {
-              const d = sky.querySelector(`[data-id="${w.id}"]`);
-              if (d) { d.classList.remove('new-pop'); d.classList.add('new-arrival'); }
-            }, 50);
-            added++;
-          }
+async function loadWorries(){
+  try{
+    const data=await sbFetch('worries?select=id,text,x_pct,y_pct,resonances,reactions&order=created_at.asc&limit=400');
+    document.getElementById('loading-overlay').classList.add('hidden');
+    let totalRes=0;
+    data.forEach(w=>{placeStar(w.x_pct,w.y_pct,w.text,false,false,w.id,w.resonances||0,w.reactions||{});knownIds.add(w.id);totalRes+=(w.resonances||0);});
+    updateCounts(data.length);updateResonanceStat(totalRes);drawConstellationLines();updateMostFelt();
+    setInterval(async()=>{
+      try{
+        const fresh=await sbFetch('worries?select=id,text,x_pct,y_pct,resonances,reactions&order=created_at.desc&limit=30');
+        let added=0;
+        fresh.forEach(w=>{
+          if(!knownIds.has(w.id)){knownIds.add(w.id);placeStar(w.x_pct,w.y_pct,w.text,false,false,w.id,w.resonances||0,w.reactions||{});setTimeout(()=>{const d=skyEl.querySelector(`[data-id="${w.id}"]`);if(d){d.classList.remove('new-pop');d.classList.add('new-arrival');}},50);added++;}
+          else{const ex=allStarData.find(s=>s.id===w.id);if(ex&&(w.resonances||0)!==ex.resonances)updateStarVisual(w.id,w.resonances||0,w.reactions||{});}
         });
-        if (added > 0) updateCount(knownIds.size);
-      } catch(e) {}
-    }, 15000);
-
-  } catch(e) {
-    loadingEl.textContent = 'could not load the sky — check your Supabase config.';
-    console.error(e);
-  }
+        if(added)updateCounts(knownIds.size);
+        updateResonanceStat(allStarData.reduce((s,x)=>s+x.resonances,0));
+        drawConstellationLines();updateMostFelt();
+      }catch(e){}
+    },15000);
+  }catch(e){document.querySelector('.loading-inner').textContent='could not reach the sky.';console.error(e);}
 }
 
 // RELEASE
-async function releaseWorry() {
-  const input = document.getElementById('worry-input');
-  const text  = input.value.trim();
-  if (!text) return;
-  releaseBtn.disabled = true;
-  releaseBtn.classList.add('releasing');
-  errorEl.style.display = 'none';
-  const xPct = 8 + Math.random() * 84;
-  const yPct = 8 + Math.random() * 76;
-  try {
-    await sbFetch('worries', {
-      method: 'POST',
-      prefer: 'return=minimal',
-      body: JSON.stringify({ text, x_pct: xPct, y_pct: yPct })
-    });
-    playChime();
-    placeStar(xPct, yPct, text + '  (you)', true, true);
-    updateCount(knownIds.size + 1);
-    input.value = '';
-    input.placeholder = 'your star is up there. add another…';
-  } catch(e) {
-    errorEl.textContent = 'could not save your star — please try again.';
-    errorEl.style.display = 'block';
-    console.error(e);
-  } finally {
-    releaseBtn.disabled = false;
-    releaseBtn.classList.remove('releasing');
-  }
+async function releaseWorry(){
+  const text=input.value.trim();
+  if(!text){input.focus();return;}if(text.length>200)return;
+  const btn=document.getElementById('release-btn');btn.disabled=true;
+  document.getElementById('error-msg').style.display='none';
+  const xPct=8+Math.random()*84,yPct=8+Math.random()*76;
+  try{
+    const res=await sbFetch('worries',{method:'POST',prefer:'return=representation',body:JSON.stringify({text,x_pct:xPct,y_pct:yPct,resonances:0,reactions:{}})});
+    const newId=res&&res[0]?res[0].id:null;
+    playChime();placeStar(xPct,yPct,text+'  (you)',true,true,newId,0,{});
+    if(newId)knownIds.add(newId);updateCounts(knownIds.size);
+    input.value='';document.getElementById('char-count').textContent='200';document.getElementById('char-count').className='char-count';
+    input.placeholder='your light is up there ✦ share another if you need to…';
+    spawnShootingStar();drawConstellationLines();
+  }catch(e){const em=document.getElementById('error-msg');em.textContent='could not release — please try again.';em.style.display='block';console.error(e);}
+  finally{btn.disabled=false;}
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();releaseWorry();}});
+
+// FILTER
+function filterTheme(theme,el){
+  currentFilter=theme;document.querySelectorAll('.theme-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');
+  allStarData.forEach(s=>{const show=theme==='all'||s.theme===theme;s.el.style.opacity=show?'1':'0.05';s.el.style.pointerEvents=show?'all':'none';});
+  drawConstellationLines();
 }
 
-document.getElementById('worry-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); releaseWorry(); }
-});
-
-// SHARE CONSTELLATION
-function shareConstellation() {
-  const url = window.location.href.split('?')[0] + '?stars=' + yourStars.length;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => showToast('✦ link copied to clipboard'));
-  } else {
-    showToast('✦ copy the URL to share your constellation');
+// MOBILE TAP
+let touchStart=null;
+skyEl.addEventListener('touchstart',e=>{touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+skyEl.addEventListener('touchend',e=>{
+  if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;
+  if(Math.abs(dx)<6&&Math.abs(dy)<6){
+    const rect=skyEl.getBoundingClientRect();
+    const tx=((e.changedTouches[0].clientX-rect.left)/rect.width)*100,ty=((e.changedTouches[0].clientY-rect.top)/rect.height)*100;
+    let nearest=null,minDist=6;
+    allStarData.forEach(s=>{const d=Math.hypot(s.x-tx,s.y-ty);if(d<minDist){minDist=d;nearest=s;}});
+    if(nearest)openModal(nearest.id,nearest.text,nearest.theme,nearest.resonances,nearest.reactions||{});
   }
-}
-function showToast(msg) {
-  const t = document.getElementById('share-toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
+  touchStart=null;
+},{passive:true});
 
-// MOBILE SWIPE — pan the sky
-let touchStart = null;
-sky.addEventListener('touchstart', e => { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
-sky.addEventListener('touchend', e => {
-  if (!touchStart) return;
-  const dx = e.changedTouches[0].clientX - touchStart.x;
-  const dy = e.changedTouches[0].clientY - touchStart.y;
-  if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
-    // tap — find nearest star
-    const rect = sky.getBoundingClientRect();
-    const tx = ((e.changedTouches[0].clientX - rect.left) / rect.width) * 100;
-    const ty = ((e.changedTouches[0].clientY - rect.top) / rect.height) * 100;
-    let nearest = null, minDist = 4;
-    allStarData.forEach(s => {
-      const d = Math.sqrt((s.x-tx)**2 + (s.y-ty)**2);
-      if (d < minDist) { minDist = d; nearest = s; }
-    });
-    if (nearest) openModal(nearest.text, getConstellationName(nearest.text));
-  }
-  touchStart = null;
-}, { passive: true });
+// SHARE
+function shareLink(){const url=window.location.href.split('?')[0];if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>showToast('✦ link copied'));}else showToast('✦ copy the URL to share');}
+function showToast(msg){const t=document.getElementById('share-toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
 
 // SCROLL ANIMATIONS
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.style.animationPlayState = 'running'; });
-}, { threshold: 0.15 });
-document.querySelectorAll('.copy-block').forEach(el => obs.observe(el));
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.style.animationPlayState='running';});},{threshold:0.12});
+document.querySelectorAll('.copy-block').forEach(el=>obs.observe(el));
 
 // INIT
-loadWorries();
-spawnShootingStar();
-setTimeout(spawnShootingStar, 1200);
+loadWorries();spawnShootingStar();setTimeout(spawnShootingStar,900);setTimeout(spawnShootingStar,2200);
+setInterval(()=>{if(knownIds.size>0)updateCounts(knownIds.size);},30000);
+
+// SQL NOTE: Run in Supabase SQL editor:
+// ALTER TABLE worries ADD COLUMN IF NOT EXISTS resonances integer DEFAULT 0;
+// ALTER TABLE worries ADD COLUMN IF NOT EXISTS reactions jsonb DEFAULT '{}';
 </script>
 </body>
 </html>
