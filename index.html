@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under the Same Sky</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --void: #06060f;
+  --star: #c4b5fd;
+  --star-dim: rgba(196,181,253,0.4);
+  --star-ghost: rgba(196,181,253,0.12);
+  --prose: rgba(224,217,255,0.75);
+  --prose-dim: rgba(224,217,255,0.35);
+  --white: rgba(255,255,255,0.92);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--void); color: var(--prose); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: linear-gradient(to bottom, rgba(6,6,15,0.95), transparent); }
+.nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 300; font-style: italic; color: var(--star); letter-spacing: 0.04em; text-decoration: none; }
+.nav-right { display: flex; align-items: center; gap: 20px; }
+.nav-count { font-size: 12px; color: var(--prose-dim); letter-spacing: 0.1em; }
+.nav-count span { color: var(--star); font-variant-numeric: tabular-nums; }
+.nav-share { font-size: 12px; color: var(--star-dim); letter-spacing: 0.08em; cursor: pointer; border: 0.5px solid rgba(196,181,253,0.25); padding: 5px 12px; border-radius: 100px; transition: all 0.2s; }
+.nav-share:hover { border-color: rgba(196,181,253,0.6); color: var(--star); }
+
+/* HERO */
+#hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 100px 24px 60px; }
+.hero-eyebrow { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 28px; animation: fadeUp 1s 0.2s both; }
+.hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(52px, 10vw, 96px); font-weight: 300; line-height: 1.05; color: var(--white); margin-bottom: 28px; animation: fadeUp 1s 0.4s both; }
+.hero-title em { font-style: italic; color: var(--star); }
+.hero-sub { font-size: clamp(14px, 2vw, 17px); line-height: 1.8; color: var(--prose); max-width: 520px; margin-bottom: 52px; animation: fadeUp 1s 0.6s both; }
+.hero-cta { animation: fadeUp 1s 0.8s both; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.btn-primary { display: inline-block; padding: 14px 36px; border: 0.5px solid rgba(196,181,253,0.5); border-radius: 100px; color: var(--star); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0.04em; text-decoration: none; background: rgba(196,181,253,0.07); cursor: pointer; transition: background 0.3s, border-color 0.3s; }
+.btn-primary:hover { background: rgba(196,181,253,0.14); border-color: rgba(196,181,253,0.8); }
+.scroll-hint { font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; }
+
+/* LIVE PULSE BADGE */
+.live-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; margin-bottom: 20px; animation: fadeUp 1s 1s both; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; animation: livePulse 2s infinite; }
+@keyframes livePulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(167,139,250,0.6); } 50%{ box-shadow: 0 0 0 5px rgba(167,139,250,0); } }
+
+/* SKY SECTION */
+#sky-section { position: relative; z-index: 1; padding: 80px 24px 40px; display: flex; flex-direction: column; align-items: center; }
+.section-label { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 16px; text-align: center; }
+
+/* CONSTELLATION THEME BAR */
+#theme-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 32px; }
+.theme-pill { font-size: 11px; letter-spacing: 0.06em; color: var(--prose-dim); border: 0.5px solid rgba(196,181,253,0.15); border-radius: 100px; padding: 4px 12px; cursor: pointer; transition: all 0.2s; }
+.theme-pill:hover, .theme-pill.active { border-color: rgba(196,181,253,0.5); color: var(--star); background: rgba(196,181,253,0.07); }
+
+/* SKY */
+#sky { position: relative; width: 100%; max-width: 900px; height: 580px; background: radial-gradient(ellipse at 50% 30%, #0f0f2e 0%, #07071a 60%, #06060f 100%); border: 0.5px solid rgba(196,181,253,0.15); border-radius: 20px; overflow: hidden; cursor: crosshair; touch-action: pan-x pan-y; }
+
+/* STAR DOTS */
+.star-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.75); transform: translate(-50%,-50%); cursor: pointer; transition: transform 0.25s; }
+.star-dot:hover { transform: translate(-50%,-50%) scale(2.8); background: #fff; }
+.star-dot.yours { background: var(--star); box-shadow: 0 0 10px 2px rgba(196,181,253,0.5); width: 7px; height: 7px; }
+.star-dot.new-arrival { animation: newArrival 3s ease-out forwards; }
+@keyframes newArrival {
+  0%  { transform: translate(-50%,-50%) scale(0); opacity:0; box-shadow: 0 0 0 0 rgba(196,181,253,0.8); }
+  40% { transform: translate(-50%,-50%) scale(2.5); opacity:1; box-shadow: 0 0 20px 8px rgba(196,181,253,0.4); }
+  100%{ transform: translate(-50%,-50%) scale(1); opacity:1; box-shadow: 0 0 6px 1px rgba(196,181,253,0.15); }
+}
+.star-dot.new-pop { animation: starPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes starPop { from { transform: translate(-50%,-50%) scale(0); opacity:0; } to { transform: translate(-50%,-50%) scale(1); opacity:1; } }
+
+/* SHOOTING STAR */
+.shooting-star { position: absolute; height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,0.9), transparent); border-radius: 1px; pointer-events: none; animation: shoot linear forwards; }
+@keyframes shoot { from { opacity: 1; } to { opacity: 0; } }
+
+/* CONSTELLATION LINES */
+.constellation-line { position: absolute; height: 1px; background: rgba(196,181,253,0.18); transform-origin: left center; pointer-events: none; }
+
+/* TOOLTIP */
+.sky-tooltip { position: absolute; background: rgba(8,8,24,0.97); border: 0.5px solid rgba(196,181,253,0.35); color: var(--prose); font-size: 13px; font-family: 'DM Sans', sans-serif; padding: 12px 16px; border-radius: 12px; max-width: 240px; line-height: 1.65; pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.2s; white-space: normal; }
+.sky-tooltip.visible { opacity: 1; }
+.sky-tooltip .tt-label { font-size: 10px; letter-spacing: 0.12em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 6px; }
+
+/* SKY META */
+.sky-meta { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--prose-dim); letter-spacing: 0.1em; text-align: center; pointer-events: none; z-index: 5; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.sky-meta strong { color: var(--star); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* STAR MODAL */
+#star-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#star-modal.open { opacity: 1; pointer-events: all; }
+#star-modal-bg { position: absolute; inset: 0; background: rgba(4,4,14,0.88); cursor: pointer; }
+#star-modal-card { position: relative; background: rgba(12,12,28,0.98); border: 0.5px solid rgba(196,181,253,0.3); border-radius: 20px; padding: 36px 40px; max-width: 420px; width: 100%; text-align: center; z-index: 1; }
+.modal-constellation { font-size: 11px; letter-spacing: 0.2em; color: var(--star-dim); text-transform: uppercase; margin-bottom: 16px; }
+.modal-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 4vw, 30px); font-weight: 300; font-style: italic; color: var(--white); line-height: 1.4; margin-bottom: 24px; }
+.modal-footer { font-size: 12px; color: var(--prose-dim); letter-spacing: 0.08em; }
+.modal-close { position: absolute; top: 16px; right: 20px; font-size: 18px; color: var(--prose-dim); cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--white); }
+
+/* LOADING */
+#loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6,6,15,0.75); border-radius: 20px; z-index: 10; font-size: 12px; color: var(--prose-dim); letter-spacing: 0.1em; transition: opacity 0.8s; }
+#loading-overlay.hidden { opacity: 0; pointer-events: none; }
+
+/* INPUT */
+#input-panel { width: 100%; max-width: 900px; margin-top: 24px; display: flex; gap: 12px; align-items: flex-start; }
+#worry-input { flex: 1; background: rgba(255,255,255,0.04); border: 0.5px solid rgba(196,181,253,0.25); border-radius: 12px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 300; padding: 14px 18px; resize: none; outline: none; line-height: 1.6; transition: border-color 0.2s; }
+#worry-input::placeholder { color: var(--prose-dim); }
+#worry-input:focus { border-color: rgba(196,181,253,0.6); background: rgba(255,255,255,0.06); }
+#release-btn { padding: 14px 24px; border: 0.5px solid rgba(196,181,253,0.4); border-radius: 12px; background: rgba(196,181,253,0.08); color: var(--star); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.03em; cursor: pointer; transition: all 0.2s; white-space: nowrap; line-height: 1; }
+#release-btn:hover { background: rgba(196,181,253,0.18); border-color: rgba(196,181,253,0.7); transform: scale(1.02); }
+#release-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+#release-btn.releasing { animation: btnPulse 0.4s ease-out; }
+@keyframes btnPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(0.95); } }
+
+.error-msg { font-size: 12px; color: rgba(255,150,150,0.7); margin-top: 8px; text-align: center; display: none; }
+.hint-text { font-size: 12px; color: var(--prose-dim); margin-top: 14px; text-align: center; max-width: 480px; }
+
+/* SHARE TOAST */
+#share-toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px); background: rgba(12,12,28,0.97); border: 0.5px solid rgba(196,181,253,0.3); border-radius: 12px; padding: 14px 24px; font-size: 13px; color: var(--star); z-index: 300; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s; opacity: 0; white-space: nowrap; }
+#share-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* COPY SECTION */
+#copy-section { position: relative; z-index: 1; max-width: 680px; margin: 120px auto; padding: 0 24px; text-align: center; }
+.copy-block { margin-bottom: 72px; animation: fadeUp 1s both; animation-play-state: paused; }
+.copy-number { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; font-style: italic; color: var(--star-ghost); line-height: 1; margin-bottom: 16px; }
+.copy-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 5vw, 42px); font-weight: 300; color: var(--white); line-height: 1.2; margin-bottom: 16px; }
+.copy-body { font-size: 15px; line-height: 1.9; color: var(--prose); max-width: 480px; margin: 0 auto; }
+.divider { width: 1px; height: 60px; background: rgba(196,181,253,0.2); margin: 0 auto 72px; }
+
+/* FOOTER */
+footer { position: relative; z-index: 1; text-align: center; padding: 60px 24px 80px; border-top: 0.5px solid rgba(196,181,253,0.08); }
+.footer-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; font-style: italic; color: var(--star); margin-bottom: 12px; }
+.footer-sub { font-size: 13px; color: var(--prose-dim); letter-spacing: 0.06em; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes twinkle { 0%,100%{ opacity: 0.3; } 50%{ opacity: 0.85; } }
+
+/* MOBILE */
+@media (max-width: 600px) {
+  nav { padding: 16px 20px; }
+  #sky { height: 400px; }
+  #input-panel { flex-direction: column; }
+  #release-btn { width: 100%; padding: 14px; }
+  #star-modal-card { padding: 28px 24px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- STAR MODAL -->
+<div id="star-modal">
+  <div id="star-modal-bg" onclick="closeModal()"></div>
+  <div id="star-modal-card">
+    <div class="modal-close" onclick="closeModal()">×</div>
+    <div class="modal-constellation" id="modal-constellation">the lonely reel constellation</div>
+    <div class="modal-text" id="modal-text"></div>
+    <div class="modal-footer" id="modal-footer">released anonymously · under the same sky</div>
+  </div>
+</div>
+
+<!-- SHARE TOAST -->
+<div id="share-toast">✦ link copied to clipboard</div>
+
+<nav>
+  <a class="nav-logo" href="#">under the same sky</a>
+  <div class="nav-right">
+    <div class="nav-count"><span id="nav-count">…</span> up here tonight</div>
+    <div class="nav-share" onclick="shareConstellation()">share my constellation</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="live-badge"><div class="live-dot"></div> live · updating in real time</div>
+  <p class="hero-eyebrow">for every creator who's ever spiralled alone</p>
+  <h1 class="hero-title">you are not<br><em>the only one</em></h1>
+  <p class="hero-sub">Release your worry as a star. Watch the sky fill with everyone else's. You're not alone up here.</p>
+  <div class="hero-cta">
+    <a class="btn-primary" href="#sky-section">release your star</a>
+    <span class="scroll-hint">↓ scroll to the sky</span>
+  </div>
+</section>
+
+<!-- SKY -->
+<section id="sky-section">
+  <p class="section-label">the shared sky — click any star to read its worry</p>
+
+  <div id="theme-bar">
+    <div class="theme-pill active" onclick="filterTheme('all', this)">all worries</div>
+    <div class="theme-pill" onclick="filterTheme('flop', this)">the flopped reel</div>
+    <div class="theme-pill" onclick="filterTheme('growth', this)">growth spiral</div>
+    <div class="theme-pill" onclick="filterTheme('algorithm', this)">algorithm grief</div>
+    <div class="theme-pill" onclick="filterTheme('burnout', this)">burnout</div>
+    <div class="theme-pill" onclick="filterTheme('worth', this)">self-worth</div>
+  </div>
+
+  <div id="sky">
+    <div class="sky-meta">
+      <div class="live-dot" style="width:5px;height:5px;"></div>
+      <strong id="sky-count">…</strong> creator worries glowing right now
+    </div>
+    <div id="loading-overlay">loading the sky…</div>
+    <div class="sky-tooltip" id="sky-tooltip">
+      <div class="tt-label" id="tt-label"></div>
+      <div id="tt-text"></div>
+    </div>
+  </div>
+
+  <div id="input-panel">
+    <textarea id="worry-input" rows="2" placeholder="type your worry and release it as a star… (enter to release)"></textarea>
+    <button id="release-btn" onclick="releaseWorry()">release to the sky ✦</button>
+  </div>
+  <p id="error-msg" class="error-msg"></p>
+  <p class="hint-text">anonymous · your star joins everyone else's · no accounts needed · click any star to read its worry</p>
+</section>
+
+<!-- COPY -->
+<section id="copy-section">
+  <div class="copy-block">
+    <div class="copy-number">01</div>
+    <h2 class="copy-heading">The reel flopped.<br>You're not the only one.</h2>
+    <p class="copy-body">Right now, hundreds of creators are staring at the same number you are. Refresh. Refresh. Refresh. This is a place to put that feeling somewhere instead of carrying it alone.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="copy-block">
+    <div class="copy-number">02</div>
+    <h2 class="copy-heading">Release it.<br>Don't fix it.</h2>
+    <p class="copy-body">This isn't therapy. This isn't strategy. It's just a star in a shared sky. Type your worry. Watch it glow. See the sky fill with everyone else's. That's the whole thing.</p>
+  </div>
+  <div class="divider"></div>
+  <div class="copy-block">
+    <div class="copy-number">03</div>
+    <h2 class="copy-heading">Your stars form<br>a constellation.</h2>
+    <p class="copy-body">Every worry you release connects into your personal constellation. Share it. Show people what you've been carrying — and how far you've come.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-title">under the same sky</div>
+  <p class="footer-sub">built by a creator, for creators · always free · always anonymous</p>
+</footer>
+
+<script>
+//  PASTE YOUR SUPABASE CREDENTIALS HERE
+const SUPABASE_URL = "https://qecxgsxcspqpcenneaqz.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlY3hnc3hjc3BxcGNlbm5lYXF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODIxMDksImV4cCI6MjA5MDk1ODEwOX0.uaaSDnWi76eNiV6DEEvvrfe2q-PbQ-JbWZa_4TIIwmo";
+// ════════════════════════════════════════════
+
+// CONSTELLATION NAMES BY THEME
+const CONSTELLATIONS = {
+  flop:      'the flopped reel constellation',
+  growth:    'the growth spiral constellation',
+  algorithm: 'the algorithm grief constellation',
+  burnout:   'the burnout constellation',
+  worth:     'the self-worth constellation',
+  default:   'the creator\'s constellation',
+};
+
+const THEME_KEYWORDS = {
+  flop:      ['flop','reel','views','likes','posted','upload','deleted','repost'],
+  growth:    ['grow','growth','follow','stuck','stall','plateau','slow'],
+  algorithm: ['algorithm','shadow','ban','reach','pushed','feed'],
+  burnout:   ['burnout','tired','exhausted','quit','stop','break','job'],
+  worth:     ['worth','compare','enough','proud','validate','why','point'],
+};
+
+function detectTheme(text) {
+  const lower = text.toLowerCase();
+  for (const [theme, words] of Object.entries(THEME_KEYWORDS)) {
+    if (words.some(w => lower.includes(w))) return theme;
+  }
+  return 'default';
+}
+
+// BG STARFIELD
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, bgStars = [];
+function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+function initBgStars() {
+  bgStars = [];
+  for (let i = 0; i < 200; i++) bgStars.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+0.2, a:Math.random(), speed:Math.random()*0.008+0.002, phase:Math.random()*Math.PI*2 });
+}
+function animateBg(t) {
+  ctx.clearRect(0,0,W,H);
+  bgStars.forEach(s => { s.a=0.25+0.55*Math.sin(t*s.speed+s.phase); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${s.a})`; ctx.fill(); });
+  requestAnimationFrame(animateBg);
+}
+resizeCanvas(); initBgStars(); requestAnimationFrame(animateBg);
+window.addEventListener('resize', () => { resizeCanvas(); initBgStars(); });
+
+// SHOOTING STARS
+function spawnShootingStar() {
+  const sky = document.getElementById('sky');
+  const el = document.createElement('div');
+  el.className = 'shooting-star';
+  const startX = Math.random() * 80;
+  const startY = Math.random() * 40;
+  const length = 80 + Math.random() * 120;
+  const angle = 15 + Math.random() * 20;
+  const dur = 700 + Math.random() * 600;
+  el.style.cssText = `left:${startX}%;top:${startY}%;width:${length}px;transform:rotate(${angle}deg);animation-duration:${dur}ms;`;
+  sky.appendChild(el);
+  setTimeout(() => el.remove(), dur + 100);
+}
+setInterval(() => { if (Math.random() < 0.6) spawnShootingStar(); }, 3500);
+
+// SOUND
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playChime() {
+  try {
+    const ac = getAudioCtx();
+    const freqs = [523.25, 659.25, 783.99, 1046.5];
+    freqs.forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = ac.currentTime + i * 0.12;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      osc.start(t); osc.stop(t + 1.2);
+    });
+  } catch(e) {}
+}
+
+// SKY STATE
+const sky        = document.getElementById('sky');
+const tooltip    = document.getElementById('sky-tooltip');
+const ttLabel    = document.getElementById('tt-label');
+const ttText     = document.getElementById('tt-text');
+const skyCountEl = document.getElementById('sky-count');
+const navCountEl = document.getElementById('nav-count');
+const loadingEl  = document.getElementById('loading-overlay');
+const errorEl    = document.getElementById('error-msg');
+const releaseBtn = document.getElementById('release-btn');
+
+let yourStars = [];
+let allStarData = [];
+let currentFilter = 'all';
+let knownIds = new Set();
+
+function updateCount(n) {
+  animateCount(skyCountEl, parseInt(skyCountEl.textContent)||0, n);
+  animateCount(navCountEl, parseInt(navCountEl.textContent)||0, n);
+}
+function animateCount(el, from, to) {
+  if (from === to || isNaN(from)) { el.textContent = to; return; }
+  const dur = 800, steps = 20, inc = (to - from) / steps;
+  let i = 0;
+  const iv = setInterval(() => {
+    i++;
+    el.textContent = Math.round(from + inc * i);
+    if (i >= steps) { el.textContent = to; clearInterval(iv); }
+  }, dur / steps);
+}
+
+function getConstellationName(text) {
+  const theme = detectTheme(text);
+  return CONSTELLATIONS[theme] || CONSTELLATIONS.default;
+}
+
+function placeStar(xPct, yPct, text, isYours, animate=false, id=null) {
+  const dot = document.createElement('div');
+  const theme = detectTheme(text);
+  dot.className = 'star-dot' + (isYours?' yours':'') + (animate?' new-pop':'');
+  dot.style.left = xPct + '%';
+  dot.style.top  = yPct + '%';
+  dot.dataset.theme = theme;
+  dot.dataset.text  = text;
+  if (id) dot.dataset.id = id;
+
+  if (!isYours) {
+    const delay = Math.random()*4000, dur = 2500+Math.random()*2500;
+    dot.style.animation = `twinkle ${dur}ms ${delay}ms infinite`;
+  }
+
+  // hover tooltip
+  dot.addEventListener('mouseenter', () => {
+    ttLabel.textContent = getConstellationName(text);
+    ttText.textContent  = text.replace('  (you)','');
+    tooltip.classList.add('visible');
+    const sr=sky.getBoundingClientRect(), dr=dot.getBoundingClientRect();
+    let tx=dr.left-sr.left+12, ty=dr.top-sr.top-60;
+    if (tx+250>sky.offsetWidth) tx-=260;
+    if (ty<10) ty+=70;
+    tooltip.style.left=tx+'px'; tooltip.style.top=ty+'px';
+  });
+  dot.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+
+  // click to open modal
+  dot.addEventListener('click', () => openModal(text, getConstellationName(text)));
+
+  sky.appendChild(dot);
+  allStarData.push({ el: dot, theme, text, x: xPct, y: yPct });
+
+  if (isYours) {
+    yourStars.push({ x: xPct, y: yPct });
+    if (yourStars.length >= 2) drawLine(yourStars[yourStars.length-2], yourStars[yourStars.length-1]);
+  }
+}
+
+function drawLine(a, b) {
+  const line = document.createElement('div');
+  line.className = 'constellation-line';
+  const ax=a.x/100*sky.offsetWidth, ay=a.y/100*sky.offsetHeight;
+  const bx=b.x/100*sky.offsetWidth, by=b.y/100*sky.offsetHeight;
+  const dx=bx-ax, dy=by-ay, len=Math.sqrt(dx*dx+dy*dy);
+  line.style.cssText=`left:${ax}px;top:${ay}px;width:${len}px;transform:rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)`;
+  sky.insertBefore(line, sky.firstChild);
+}
+
+// MODAL
+function openModal(text, constellation) {
+  document.getElementById('modal-text').textContent = text.replace('  (you)','');
+  document.getElementById('modal-constellation').textContent = constellation;
+  document.getElementById('star-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('star-modal').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// FILTER BY THEME
+function filterTheme(theme, el) {
+  currentFilter = theme;
+  document.querySelectorAll('.theme-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  allStarData.forEach(s => {
+    const show = theme === 'all' || s.theme === theme;
+    s.el.style.opacity = show ? '1' : '0.08';
+    s.el.style.pointerEvents = show ? 'all' : 'none';
+  });
+}
+
+// SUPABASE
+async function sbFetch(path, options={}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': options.prefer || '',
+      ...(options.headers||{})
+    }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const text = await res.text();
+  return text.length ? JSON.parse(text) : null;
+}
+
+// LOAD
+async function loadWorries() {
+  try {
+    const data = await sbFetch('worries?select=id,text,x_pct,y_pct&order=created_at.asc&limit=400');
+    loadingEl.classList.add('hidden');
+    data.forEach(w => { placeStar(w.x_pct, w.y_pct, w.text, false, false, w.id); knownIds.add(w.id); });
+    updateCount(data.length);
+
+    // poll every 15s for new stars
+    setInterval(async () => {
+      try {
+        const fresh = await sbFetch('worries?select=id,text,x_pct,y_pct&order=created_at.desc&limit=20');
+        let added = 0;
+        fresh.forEach(w => {
+          if (!knownIds.has(w.id)) {
+            knownIds.add(w.id);
+            const dot = placeStar(w.x_pct, w.y_pct, w.text, false, false, w.id);
+            // pulse new arrival
+            setTimeout(() => {
+              const d = sky.querySelector(`[data-id="${w.id}"]`);
+              if (d) { d.classList.remove('new-pop'); d.classList.add('new-arrival'); }
+            }, 50);
+            added++;
+          }
+        });
+        if (added > 0) updateCount(knownIds.size);
+      } catch(e) {}
+    }, 15000);
+
+  } catch(e) {
+    loadingEl.textContent = 'could not load the sky — check your Supabase config.';
+    console.error(e);
+  }
+}
+
+// RELEASE
+async function releaseWorry() {
+  const input = document.getElementById('worry-input');
+  const text  = input.value.trim();
+  if (!text) return;
+  releaseBtn.disabled = true;
+  releaseBtn.classList.add('releasing');
+  errorEl.style.display = 'none';
+  const xPct = 8 + Math.random() * 84;
+  const yPct = 8 + Math.random() * 76;
+  try {
+    await sbFetch('worries', {
+      method: 'POST',
+      prefer: 'return=minimal',
+      body: JSON.stringify({ text, x_pct: xPct, y_pct: yPct })
+    });
+    playChime();
+    placeStar(xPct, yPct, text + '  (you)', true, true);
+    updateCount(knownIds.size + 1);
+    input.value = '';
+    input.placeholder = 'your star is up there. add another…';
+  } catch(e) {
+    errorEl.textContent = 'could not save your star — please try again.';
+    errorEl.style.display = 'block';
+    console.error(e);
+  } finally {
+    releaseBtn.disabled = false;
+    releaseBtn.classList.remove('releasing');
+  }
+}
+
+document.getElementById('worry-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); releaseWorry(); }
+});
+
+// SHARE CONSTELLATION
+function shareConstellation() {
+  const url = window.location.href.split('?')[0] + '?stars=' + yourStars.length;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showToast('✦ link copied to clipboard'));
+  } else {
+    showToast('✦ copy the URL to share your constellation');
+  }
+}
+function showToast(msg) {
+  const t = document.getElementById('share-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// MOBILE SWIPE — pan the sky
+let touchStart = null;
+sky.addEventListener('touchstart', e => { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+sky.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const dx = e.changedTouches[0].clientX - touchStart.x;
+  const dy = e.changedTouches[0].clientY - touchStart.y;
+  if (Math.abs(dx) < 5 && Math.abs(dy) < 5) {
+    // tap — find nearest star
+    const rect = sky.getBoundingClientRect();
+    const tx = ((e.changedTouches[0].clientX - rect.left) / rect.width) * 100;
+    const ty = ((e.changedTouches[0].clientY - rect.top) / rect.height) * 100;
+    let nearest = null, minDist = 4;
+    allStarData.forEach(s => {
+      const d = Math.sqrt((s.x-tx)**2 + (s.y-ty)**2);
+      if (d < minDist) { minDist = d; nearest = s; }
+    });
+    if (nearest) openModal(nearest.text, getConstellationName(nearest.text));
+  }
+  touchStart = null;
+}, { passive: true });
+
+// SCROLL ANIMATIONS
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.style.animationPlayState = 'running'; });
+}, { threshold: 0.15 });
+document.querySelectorAll('.copy-block').forEach(el => obs.observe(el));
+
+// INIT
+loadWorries();
+spawnShootingStar();
+setTimeout(spawnShootingStar, 1200);
+</script>
+</body>
+</html>
