@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Still With You</title>
+<meta name="description" content="An anonymous, shared night sky. Release what you're carrying as a star; when someone feels it too, your stars find each other.">
+<meta name="theme-color" content="#050510">
+<meta property="og:title" content="Still With You">
+<meta property="og:description" content="Whatever you feel, you are held. An anonymous shared sky of feelings.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080820'/%3E%3Cpath d='M32 10l5.5 16.5L54 32l-16.5 5.5L32 54l-5.5-16.5L10 32l16.5-5.5z' fill='%23d4c9ff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -214,6 +220,19 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
 #share-toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes twinkle{0%,100%{opacity:0.25}50%{opacity:0.9}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* SUPPORT */
+.support-line{font-size:11.5px;color:var(--prose-dim);margin-top:10px;text-align:center;letter-spacing:0.04em;line-height:1.8;max-width:600px}
+.support-line a{color:var(--star);text-decoration:none;border-bottom:0.5px solid rgba(184,169,245,0.35)}
+.support-line a:hover{color:var(--star-bright)}
+#care-card{width:100%;max-width:1160px;margin-top:18px;display:none;background:rgba(224,143,160,0.06);border:0.5px solid rgba(224,143,160,0.35);border-radius:16px;padding:20px 24px;color:var(--white);font-size:14px;line-height:1.8}
+#care-card.visible{display:block;animation:fadeUp .6s both}
+#care-card b{font-weight:400;color:#f3c4ce}
+#care-card a{color:#f3c4ce}
+.modal-care{display:none;font-size:12px;color:#f3c4ce;margin:-6px 0 18px;line-height:1.7}
+.modal-care.visible{display:block}
+.modal-care a{color:#f3c4ce}
+.live-unknown{opacity:.5}
 
 @media(max-width:900px){#sky-wrapper{flex-direction:column;}#most-felt{width:100%;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}.felt-card{min-width:200px;flex-shrink:0;}.sidebar-label{white-space:nowrap;}}
 @media(max-width:640px){
@@ -234,10 +253,11 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
 <div id="star-modal">
   <div id="star-modal-bg" onclick="closeModal()"></div>
   <div id="star-modal-card">
-    <div class="modal-close" onclick="closeModal()">×</div>
+    <button class="modal-close" onclick="closeModal()" aria-label="close" style="background:none;border:0">×</button>
     <div class="modal-star-glyph">✦</div>
     <div class="modal-constellation" id="modal-constellation"></div>
     <div class="modal-text" id="modal-text"></div>
+    <div class="modal-care" id="modal-care">if this is close to what you're feeling, please talk to someone tonight. in india, Tele-MANAS is free and 24/7: <a href="tel:14416">14416</a> (or 1-800-891-4416). elsewhere: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></div>
     <div class="modal-divider"></div>
     <div class="reactions-row" id="reactions-row">
       <button class="reaction-btn" data-reaction="candle" onclick="handleReaction('candle',this)">
@@ -343,6 +363,8 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
   </div>
   <p id="error-msg" class="error-msg"></p>
   <p class="hint-text">anonymous · no sign-up · click any star to react · stars that resonate form constellations</p>
+  <p class="support-line">if you're thinking about ending your life or you're not safe right now, please reach a person: in india call Tele-MANAS, free and 24/7, on <a href="tel:14416">14416</a> or <a href="tel:18008914416">1-800-891-4416</a>. anywhere else: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
+  <div id="care-card" role="status">your star is up there, and we're really glad you said it. what you wrote sounds like a lot to carry alone. <b>please talk to someone tonight</b>, even just to say it out loud once. in india, Tele-MANAS is free, confidential and open all night: call <a href="tel:14416">14416</a> or <a href="tel:18008914416">1-800-891-4416</a>. anywhere else, <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a> lists a free line near you.</div>
 
   <!-- YOUR CONSTELLATION PANEL -->
   <div id="your-constellation">
@@ -375,7 +397,7 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
   <div class="divider"></div>
   <div class="copy-block">
     <div class="copy-number">03</div>
-    <div><h2 class="copy-heading">The sky reorganises itself<br>around shared pain.</h2><p class="copy-body">Over time, the constellations that form are not random — they are drawn by human recognition. The sky becomes a living map of what we carry together, built from millions of quiet "me too" moments.</p></div>
+    <div><h2 class="copy-heading">The sky reorganises itself<br>around shared pain.</h2><p class="copy-body">Over time, the constellations that form are not random — they are drawn by human recognition. The sky becomes a living map of what we carry together, built one quiet "me too" at a time.</p></div>
   </div>
   <div class="quote-block"><p class="quote-text">"You don't have to carry it alone. The sky already holds more than you know."</p></div>
 </section>
@@ -383,15 +405,19 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
 <footer>
   <span class="footer-logo">still with you</span>
   <p class="footer-sub">a quiet place to release what you're holding<br>always free · always anonymous · always here</p>
-  <p class="footer-credit">made with care by <a href="https://portfolio-blond-two-75.vercel.app/" target="_blank">Abhirami Ramadas</a></p>
+  <p class="footer-credit">made with care by <a href="https://koiportfolio.vercel.app" target="_blank" rel="noopener">abby</a></p>
+  <p class="footer-credit" style="margin-top:10px">need to talk to someone? Tele-MANAS, india · <a href="tel:14416">14416</a> · free, 24/7</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const SUPABASE_URL="https://qecxgsxcspqpcenneaqz.supabase.co";
 const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlY3hnc3hjc3BxcGNlbm5lYXF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODIxMDksImV4cCI6MjA5MDk1ODEwOX0.uaaSDnWi76eNiV6DEEvvrfe2q-PbQ-JbWZa_4TIIwmo";
 
 const CONSTELLATIONS={grief:'the grief constellation',loneliness:'the loneliness constellation',anxiety:'the anxiety constellation',hope:'the holding on constellation',unseen:'the unseen constellation',default:'the quiet constellation'};
 const THEME_KEYWORDS={grief:['grief','loss','miss','died','gone','mourn','death','hurt'],loneliness:['alone','lonely','isolat','no one','nobody','friend','left out'],anxiety:['anxious','anxiety','worry','worried','panic','stress','overwhelm','fear','scared'],hope:['hope','hold','trying','keep going','survive','almost','faith'],unseen:['unseen','invisible','ignored','unheard','noticed','matter','enough','valid']};
+const CARE_RE=/\b(suicid\w*|kill (my ?self|me)|end (it all|my life|everything)|want(ed)? to die|wanna die|don'?t want to (live|be here|exist|wake up)|no reason to live|better off (dead|without me)|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|take my (own )?life|not safe)\b/i;
+const needsCare=t=>CARE_RE.test(t||'');
 function detectTheme(t){const l=t.toLowerCase();for(const[k,ws]of Object.entries(THEME_KEYWORDS))if(ws.some(w=>l.includes(w)))return k;return'default';}
 
 // TIME-OF-DAY SKY MOOD
@@ -442,10 +468,22 @@ function updateCounts(total){
   animCount(document.getElementById('sky-count'),parseInt(document.getElementById('sky-count').textContent)||0,total);
   animCount(document.getElementById('stat-total'),parseInt(document.getElementById('stat-total').textContent)||0,total);
   document.getElementById('live-thoughts-count').textContent=`${total} feelings in the sky`;
-  const live=Math.max(1,Math.round(total*(0.03+Math.random()*0.05)));
-  animCount(document.getElementById('live-user-count'),parseInt(document.getElementById('live-user-count').textContent)||0,live);
-  animCount(document.getElementById('nav-count'),parseInt(document.getElementById('nav-count').textContent)||0,live);
 }
+// REAL PRESENCE (supabase realtime): counts people actually on the page right now
+let liveCount=null;
+function showLive(n){liveCount=n;['live-user-count','nav-count'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('live-unknown');animCount(el,parseInt(el.textContent)||0,n);}});}
+function hideLive(){if(liveCount!==null)return;document.querySelector('.nav-live')?.style.setProperty('display','none');const c=document.querySelector('.live-users-count');if(c){c.style.display='none';document.querySelector('#live-strip .sep')?.remove();}}
+(function startPresence(){
+  try{
+    if(!window.supabase)return hideLive();
+    const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    const me=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));
+    const ch=client.channel('sky-presence',{config:{presence:{key:me}}});
+    ch.on('presence',{event:'sync'},()=>showLive(Math.max(1,Object.keys(ch.presenceState()).length)))
+      .subscribe(async st=>{if(st==='SUBSCRIBED'){try{await ch.track({at:Date.now()});}catch(e){}}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')hideLive();});
+    setTimeout(()=>{if(liveCount===null)hideLive();},8000);
+  }catch(e){hideLive();}
+})();
 function updateResonanceStat(n){totalResonances=n;animCount(document.getElementById('stat-resonances'),parseInt(document.getElementById('stat-resonances').textContent)||0,n);}
 
 // ── FIXED CONSTELLATION LINES ──
@@ -506,6 +544,7 @@ function placeStar(xPct,yPct,text,isYours,animate,id,resonances=0,reactions={}){
   });
   dot.addEventListener('mouseleave',()=>document.getElementById('sky-tooltip').classList.remove('visible'));
   dot.addEventListener('click',()=>openModal(id,text,theme,resonances,reactions||{}));
+  if(currentFilter!=='all'&&theme!==currentFilter&&!isYours){dot.style.opacity='0.05';dot.style.pointerEvents='none';}
   skyEl.appendChild(dot);
   const obj={el:dot,theme,text,x:xPct,y:yPct,id,resonances,reactions:reactions||{}};
   allStarData.push(obj);
@@ -534,6 +573,7 @@ function spawnRipple(xPct,yPct){
 function openModal(id,text,theme,resonances,reactions){
   openStarId=id;
   document.getElementById('modal-text').textContent=text.replace('  (you)','');
+  document.getElementById('modal-care').classList.toggle('visible',needsCare(text));
   document.getElementById('modal-constellation').textContent=CONSTELLATIONS[theme]||CONSTELLATIONS.default;
   document.getElementById('modal-resonance-count').textContent=resonances||0;
   // update reaction counts
@@ -565,20 +605,19 @@ async function handleReaction(key,btn){
   btn.classList.toggle('reacted');
   btn.classList.add('pop');setTimeout(()=>btn.classList.remove('pop'),450);
   playReactionSound();
-  const s=allStarData.find(s=>s.id===openStarId);
-  if(s){
-    const r={...(s.reactions||{})};
-    ['candle','held','wave','star'].forEach(k=>{
-      const mySet=reactedIds.get(openStarId)||new Set();
-      const base=r[k]||0;
-      r[k]=mySet.has(k)?base+1:Math.max(0,base-1);
-    });
-    // recalc from scratch
-    const countEl=document.getElementById('rc-'+key);
-    if(countEl)countEl.textContent=myR.has(key)?(parseInt(countEl.textContent)||0)+1:Math.max(0,(parseInt(countEl.textContent)||0)-1);
-    try{await sbFetch(`worries?id=eq.${openStarId}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({reactions:r})});}
-    catch(e){console.error(e);}
-  }
+  const id=openStarId,added=myR.has(key);
+  const s=allStarData.find(s=>s.id===id);
+  if(!s)return;
+  const countEl=document.getElementById('rc-'+key);
+  const local={...(s.reactions||{})};local[key]=Math.max(0,(local[key]||0)+(added?1:-1));
+  s.reactions=local;if(countEl)countEl.textContent=local[key];
+  try{
+    const cur=await sbFetch(`worries?id=eq.${id}&select=reactions`);
+    const server={...((cur&&cur[0]&&cur[0].reactions)||{})};
+    server[key]=Math.max(0,(server[key]||0)+(added?1:-1));
+    await sbFetch(`worries?id=eq.${id}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({reactions:server})});
+    s.reactions=server;if(countEl&&openStarId===id)countEl.textContent=server[key];
+  }catch(e){console.error(e);}
 }
 
 // RESONATE
@@ -596,8 +635,13 @@ async function handleResonate(){
   const next=cur+1;
   document.getElementById('modal-resonance-count').textContent=next;
   updateStarVisual(openStarId,next,null);updateResonanceStat(totalResonances+1);
-  try{await sbFetch(`worries?id=eq.${openStarId}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({resonances:next})});}
-  catch(e){console.error(e);}
+  const id=openStarId;
+  try{
+    const cur=await sbFetch(`worries?id=eq.${id}&select=resonances`);
+    const serverNext=((cur&&cur[0]&&cur[0].resonances)||0)+1;
+    await sbFetch(`worries?id=eq.${id}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({resonances:serverNext})});
+    if(serverNext!==next)updateStarVisual(id,serverNext,null);
+  }catch(e){console.error(e);}
 }
 
 // MOST FELT SIDEBAR
@@ -605,14 +649,18 @@ function updateMostFelt(){
   const top3=[...allStarData].filter(s=>s.resonances>0).sort((a,b)=>b.resonances-a.resonances).slice(0,3);
   const list=document.getElementById('felt-list');
   if(top3.length===0){list.innerHTML='<div class="felt-empty">feelings are gathering…<br>be the first to resonate.</div>';return;}
-  list.innerHTML=top3.map((s,i)=>`
-    <div class="felt-card" onclick="openModal('${s.id}','${s.text.replace(/'/g,"\\'")}','${s.theme}',${s.resonances},${JSON.stringify(s.reactions||{})})">
-      <div class="felt-card-text">"${s.text.replace('  (you)','')}"</div>
-      <div class="felt-card-meta">
-        <div class="felt-resonance">♡ ${s.resonances} ${s.resonances===1?'person':'people'} felt this</div>
-        <div class="felt-rank">${['I','II','III'][i]}</div>
-      </div>
-    </div>`).join('');
+  list.innerHTML='';
+  top3.forEach((s,i)=>{
+    const card=document.createElement('div');card.className='felt-card';card.tabIndex=0;
+    const t=document.createElement('div');t.className='felt-card-text';t.textContent='"'+s.text.replace('  (you)','')+'"';
+    const meta=document.createElement('div');meta.className='felt-card-meta';
+    const res=document.createElement('div');res.className='felt-resonance';res.textContent=`♡ ${s.resonances} ${s.resonances===1?'person':'people'} felt this`;
+    const rank=document.createElement('div');rank.className='felt-rank';rank.textContent=['I','II','III'][i];
+    meta.append(res,rank);card.append(t,meta);
+    const open=()=>openModal(s.id,s.text,s.theme,s.resonances,s.reactions||{});
+    card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter')open();});
+    list.appendChild(card);
+  });
 }
 
 // YOUR CONSTELLATION PANEL
@@ -698,8 +746,13 @@ async function loadWorries(){
 async function releaseWorry(){
   const text=input.value.trim();
   if(!text){input.focus();return;}if(text.length>200)return;
+  const em=document.getElementById('error-msg');
+  if(/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|in|xyz|app|link|ly)\b)/i.test(text)){em.textContent='links can\'t go into the sky. just the feeling.';em.style.display='block';return;}
+  let last=0;try{last=+localStorage.getItem('swy-last')||0;}catch(e){}
+  const wait=Math.ceil((20000-(Date.now()-last))/1000);
+  if(wait>0){em.textContent=`take a breath. you can release another in ${wait}s.`;em.style.display='block';return;}
   const btn=document.getElementById('release-btn');btn.disabled=true;
-  document.getElementById('error-msg').style.display='none';
+  em.style.display='none';
   const xPct=8+Math.random()*84,yPct=8+Math.random()*76;
   try{
     const res=await sbFetch('worries',{method:'POST',prefer:'return=representation',body:JSON.stringify({text,x_pct:xPct,y_pct:yPct,resonances:0,reactions:{}})});
@@ -709,6 +762,8 @@ async function releaseWorry(){
     input.value='';document.getElementById('char-count').textContent='200';document.getElementById('char-count').className='char-count';
     input.placeholder='your light is up there ✦ share another if you need to…';
     spawnShootingStar();drawConstellationLines();
+    try{localStorage.setItem('swy-last',Date.now());}catch(e){}
+    const care=document.getElementById('care-card');care.classList.toggle('visible',needsCare(text));
   }catch(e){const em=document.getElementById('error-msg');em.textContent='could not release — please try again.';em.style.display='block';console.error(e);}
   finally{btn.disabled=false;}
 }
