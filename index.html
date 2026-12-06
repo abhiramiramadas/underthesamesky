@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Still With You">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Still With You</title>
 <meta name="description" content="An anonymous, shared night sky. Release what you're carrying as a star; when someone feels it too, your stars find each other.">
 <meta name="theme-color" content="#050510">
@@ -40,7 +44,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content
 .nav-share:hover{border-color:rgba(184,169,245,0.6);color:var(--star-bright);background:var(--glow);}
 
 /* HERO */
-#hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;}
+#hero{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;}
 #hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(100,80,200,0.12),transparent 70%);pointer-events:none;}
 .live-badge{display:inline-flex;align-items:center;gap:8px;font-size:10px;color:var(--prose-dim);letter-spacing:0.18em;margin-bottom:36px;text-transform:uppercase;animation:fadeUp 1s .1s both;border:0.5px solid rgba(184,169,245,0.12);padding:6px 16px;border-radius:100px;}
 .live-dot{width:5px;height:5px;border-radius:50%;background:var(--star);animation:livePulse 2.4s ease-in-out infinite;flex-shrink:0;}
@@ -84,7 +88,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content
 
 /* STAR DOTS */
 .star-dot{position:absolute;border-radius:50%;background:rgba(255,255,255,0.78);transform:translate(-50%,-50%);cursor:pointer;transition:transform .25s,box-shadow .25s;width:4px;height:4px;z-index:2;}
-.star-dot:hover{transform:translate(-50%,-50%) scale(3.5)!important;background:#fff!important;box-shadow:0 0 12px 4px rgba(255,255,255,0.6)!important;z-index:10;}
+@media(hover:hover){.star-dot:hover{transform:translate(-50%,-50%) scale(3.5)!important;background:#fff!important;box-shadow:0 0 12px 4px rgba(255,255,255,0.6)!important;z-index:10;}}
 .star-dot.yours{background:var(--star-bright);box-shadow:0 0 12px 3px rgba(184,169,245,0.55);width:6px;height:6px;}
 .star-dot.resonated-1{width:5px;height:5px;background:rgba(180,160,255,0.9);box-shadow:0 0 8px 2px rgba(167,139,250,0.3);}
 .star-dot.resonated-2{width:6px;height:6px;background:rgba(167,139,250,1);box-shadow:0 0 12px 4px rgba(167,139,250,0.45);}
@@ -120,7 +124,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content
 /* MODAL */
 #star-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .28s;}
 #star-modal.open{opacity:1;pointer-events:all;}
-#star-modal-bg{position:absolute;inset:0;background:rgba(3,3,14,0.88);cursor:pointer;backdrop-filter:blur(6px);}
+#star-modal-bg{position:absolute;inset:0;background:rgba(3,3,14,0.88);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
 #star-modal-card{position:relative;background:rgba(10,10,26,0.99);border:0.5px solid rgba(184,169,245,0.25);border-radius:22px;padding:44px 44px 36px;max-width:440px;width:100%;text-align:center;z-index:1;box-shadow:0 24px 80px rgba(0,0,0,0.7),0 0 40px rgba(100,80,200,0.1);animation:modalSlideIn .3s cubic-bezier(.34,1.2,.64,1) both;}
 @keyframes modalSlideIn{from{transform:scale(.9) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .modal-star-glyph{font-size:20px;margin-bottom:16px;opacity:0.5;}
@@ -235,7 +239,16 @@ footer{position:relative;z-index:1;text-align:center;padding:70px 24px 90px;bord
 .live-unknown{opacity:.5}
 
 @media(max-width:900px){#sky-wrapper{flex-direction:column;align-items:stretch;}#sky{flex:none;width:100%;}#most-felt{order:2;}#most-felt{width:100%;display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}.felt-card{min-width:200px;flex-shrink:0;}.sidebar-label{white-space:nowrap;}}
+/* IPHONE / TOUCH */
+html{-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+#star-modal{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#star-modal-card{max-height:calc(100vh - 32px);max-height:calc(100svh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(hover:none){.theme-pill{padding:9px 16px;font-size:12px}.reaction-btn{min-height:56px}.nav-share{padding:9px 16px}#sky-tooltip,.sky-tooltip{display:none!important}}
 @media(max-width:640px){
+  #worry-input{font-size:16px;}
+  .reactions-row{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;width:100%}.reaction-btn{min-width:0!important}
+  footer{padding-bottom:max(40px,env(safe-area-inset-bottom));}
   nav{padding:18px 22px;}.nav-live{display:none;}:root{--sky-height:440px;}
   #input-panel{flex-direction:column;}#release-btn{width:100%;justify-content:center;padding:15px;}
   #star-modal-card{padding:32px 24px 28px;}.copy-block{grid-template-columns:50px 1fr;gap:0 20px;}.copy-number{font-size:40px;}
@@ -531,6 +544,7 @@ function placeStar(xPct,yPct,text,isYours,animate,id,resonances=0,reactions={}){
   if(!isYours&&!rc){const delay=Math.random()*5000,dur=2200+Math.random()*3000;dot.style.animation=`twinkle ${dur}ms ${delay}ms infinite`;}
 
   dot.addEventListener('mouseenter',()=>{
+    if(!canHover)return;
     document.getElementById('tt-label').textContent=CONSTELLATIONS[theme]||CONSTELLATIONS.default;
     document.getElementById('tt-text').textContent=text.replace('  (you)','');
     document.getElementById('tt-resonance').textContent=resonances>0?`♡ ${resonances} ${resonances===1?'person':'people'} felt this`:'be the first to resonate ♡';
@@ -543,7 +557,7 @@ function placeStar(xPct,yPct,text,isYours,animate,id,resonances=0,reactions={}){
     tt.style.left=tx+'px';tt.style.top=ty+'px';
   });
   dot.addEventListener('mouseleave',()=>document.getElementById('sky-tooltip').classList.remove('visible'));
-  dot.addEventListener('click',()=>openModal(id,text,theme,resonances,reactions||{}));
+  dot.addEventListener('click',()=>{if(Date.now()-lastTouchOpen<600)return;openModal(id,text,theme,resonances,reactions||{});});
   if(currentFilter!=='all'&&theme!==currentFilter&&!isYours){dot.style.opacity='0.05';dot.style.pointerEvents='none';}
   skyEl.appendChild(dot);
   const obj={el:dot,theme,text,x:xPct,y:yPct,id,resonances,reactions:reactions||{}};
@@ -552,6 +566,7 @@ function placeStar(xPct,yPct,text,isYours,animate,id,resonances=0,reactions={}){
   return obj;
 }
 
+const canHover=matchMedia('(hover:hover)').matches;let lastTouchOpen=0;
 function reactionEmoji(k){return{candle:'🕯️',held:'💜',wave:'🌊',star:'✨'}[k]||'';}
 
 function updateStarVisual(id,newCount,newReactions){
@@ -780,14 +795,15 @@ skyEl.addEventListener('touchend',e=>{
     const rect=skyEl.getBoundingClientRect();
     const tx=((e.changedTouches[0].clientX-rect.left)/rect.width)*100,ty=((e.changedTouches[0].clientY-rect.top)/rect.height)*100;
     let nearest=null,minDist=6;
-    allStarData.forEach(s=>{const d=Math.hypot(s.x-tx,s.y-ty);if(d<minDist){minDist=d;nearest=s;}});
+    allStarData.forEach(s=>{if(s.el.style.pointerEvents==='none')return;const d=Math.hypot(s.x-tx,s.y-ty);if(d<minDist){minDist=d;nearest=s;}});
+    if(nearest){lastTouchOpen=Date.now();}
     if(nearest)openModal(nearest.id,nearest.text,nearest.theme,nearest.resonances,nearest.reactions||{});
   }
   touchStart=null;
 },{passive:true});
 
 // SHARE
-function shareLink(){const url=window.location.href.split('?')[0];if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>showToast('✦ link copied'));}else showToast('✦ copy the URL to share');}
+function shareLink(){const url=window.location.href.split('?')[0].split('#')[0];if(navigator.share){navigator.share({title:'Still With You',text:'whatever you feel, you are held.',url}).catch(()=>{});return;}if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>showToast('✦ link copied'));}else showToast('✦ copy the URL to share');}
 function showToast(msg){const t=document.getElementById('share-toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
 
 // SCROLL ANIMATIONS
