@@ -612,11 +612,8 @@ async function handleReaction(key,btn){
   const local={...(s.reactions||{})};local[key]=Math.max(0,(local[key]||0)+(added?1:-1));
   s.reactions=local;if(countEl)countEl.textContent=local[key];
   try{
-    const cur=await sbFetch(`worries?id=eq.${id}&select=reactions`);
-    const server={...((cur&&cur[0]&&cur[0].reactions)||{})};
-    server[key]=Math.max(0,(server[key]||0)+(added?1:-1));
-    await sbFetch(`worries?id=eq.${id}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({reactions:server})});
-    s.reactions=server;if(countEl&&openStarId===id)countEl.textContent=server[key];
+    const server=await sbFetch('rpc/react',{method:'POST',body:JSON.stringify({worry_id:id,kind:key,delta:added?1:-1})});
+    if(server){s.reactions=server;if(countEl&&openStarId===id)countEl.textContent=server[key]||0;}
   }catch(e){console.error(e);}
 }
 
@@ -637,10 +634,8 @@ async function handleResonate(){
   updateStarVisual(openStarId,next,null);updateResonanceStat(totalResonances+1);
   const id=openStarId;
   try{
-    const cur=await sbFetch(`worries?id=eq.${id}&select=resonances`);
-    const serverNext=((cur&&cur[0]&&cur[0].resonances)||0)+1;
-    await sbFetch(`worries?id=eq.${id}`,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({resonances:serverNext})});
-    if(serverNext!==next)updateStarVisual(id,serverNext,null);
+    const serverNext=await sbFetch('rpc/resonate',{method:'POST',body:JSON.stringify({worry_id:id})});
+    if(typeof serverNext==='number'&&serverNext!==next){updateStarVisual(id,serverNext,null);if(openStarId===id)document.getElementById('modal-resonance-count').textContent=serverNext;}
   }catch(e){console.error(e);}
 }
 
@@ -803,9 +798,7 @@ document.querySelectorAll('.copy-block').forEach(el=>obs.observe(el));
 loadWorries();spawnShootingStar();setTimeout(spawnShootingStar,900);setTimeout(spawnShootingStar,2200);
 setInterval(()=>{if(knownIds.size>0)updateCounts(knownIds.size);},30000);
 
-// SQL NOTE: Run in Supabase SQL editor:
-// ALTER TABLE worries ADD COLUMN IF NOT EXISTS resonances integer DEFAULT 0;
-// ALTER TABLE worries ADD COLUMN IF NOT EXISTS reactions jsonb DEFAULT '{}';
+// DB: public.worries (read + insert via RLS). counters only change through rpc resonate(worry_id) and react(worry_id, kind, delta).
 </script>
 </body>
 </html>
